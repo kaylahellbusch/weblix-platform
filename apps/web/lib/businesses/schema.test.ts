@@ -23,6 +23,24 @@ describe("parseCreateBusinessInput", () => {
     expect(result.success).toBe(true);
   });
 
+  it("normalizes bare domains for forms without loosening CSV validation", () => {
+    const bare = parseCreateBusinessInput(buildFormData({ name: "Maria's Roofing", industry: "roofing", website: "mariasroofing.com" }));
+    const http = parseCreateBusinessInput(buildFormData({ name: "Maria's Roofing", industry: "roofing", website: "http://mariasroofing.com" }));
+    expect(bare.success && bare.data.website).toBe("https://mariasroofing.com");
+    expect(http.success && http.data.website).toBe("http://mariasroofing.com");
+    expect(createBusinessSchema.safeParse({ name: "Maria's Roofing", industry: "roofing", website: "mariasroofing.com" }).success).toBe(false);
+  });
+
+  it.each(["marias roofing.com", "localhost", "javascript:alert(1)", "ftp://mariasroofing.com"])("rejects non-web website input %s", (website) => {
+    const result = parseCreateBusinessInput(buildFormData({ name: "Maria's Roofing", industry: "roofing", website }));
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects an email address in website input", () => {
+    const result = parseCreateBusinessInput(buildFormData({ name: "Maria's Roofing", industry: "roofing", website: "maria@example.com" }));
+    expect(result.success).toBe(false);
+  });
+
   it("rejects missing required name", () => {
     const result = parseCreateBusinessInput(
       buildFormData({
@@ -55,16 +73,4 @@ describe("parseCreateBusinessInput", () => {
     }
   });
 
-  it("normalizes bare domains for forms without loosening CSV validation", () => {
-    const bare = parseCreateBusinessInput(buildFormData({ name: "Maria's Roofing", industry: "roofing", website: "mariasroofing.com" }));
-    const http = parseCreateBusinessInput(buildFormData({ name: "Maria's Roofing", industry: "roofing", website: "http://mariasroofing.com" }));
-    expect(bare.success && bare.data.website).toBe("https://mariasroofing.com");
-    expect(http.success && http.data.website).toBe("http://mariasroofing.com");
-    expect(createBusinessSchema.safeParse({ name: "Maria's Roofing", industry: "roofing", website: "mariasroofing.com" }).success).toBe(false);
-  });
-
-  it.each(["marias roofing.com", "localhost", "javascript:alert(1)", "ftp://mariasroofing.com"])("rejects non-web website input %s", (website) => {
-    const result = parseCreateBusinessInput(buildFormData({ name: "Maria's Roofing", industry: "roofing", website }));
-    expect(result.success).toBe(false);
-  });
 });

@@ -58,7 +58,7 @@ const formWebsiteSchema = z.preprocess(
   (value) => {
     if (typeof value !== "string") return value;
     const trimmed = value.trim();
-    const bare = trimmed.includes(".") && !/\s/.test(trimmed) && !/^[a-z][a-z\d+.-]*:/i.test(trimmed);
+    const bare = trimmed.includes(".") && !trimmed.includes("@") && !/\s/.test(trimmed) && !/^[a-z][a-z\d+.-]*:/i.test(trimmed);
     return bare ? `https://${trimmed}` : trimmed;
   },
   createBusinessSchema.shape.website.refine(
