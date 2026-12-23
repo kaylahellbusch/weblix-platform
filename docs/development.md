@@ -72,7 +72,7 @@ After [local setup](#local-development), open `/login` and sign in with a test a
 
 1. Open `/admin` and choose **Add business**. Try an example like *Cedar Demo Roofing*. Save it, open its details, and refresh to see that the information is still there.
 2. On the **Details** tab, choose **Edit details** to change contact or location details. Save your changes, or Cancel to leave the saved record as it was.
-3. Open the **Content** tab. Add a headline, introduction, services, and service areas. Save, reload, and try changing the list order. You're editing the copy here; website preview and publishing aren't available yet.
+3. Open the **Content** tab. Add a headline, introduction, services, and service areas. Save, reload, and try changing the list order. Return to the business details page and open **Preview website** to see the saved roofing site privately. Publishing controls are available on the **Details** edit page when you configure a subdomain.
 4. Return to `/admin`, choose **Add business**, then the **Import from CSV** tab. Download the sample or try this file:
 
    ```csv

@@ -27,7 +27,7 @@ export function GranitePreview({ preview, publicSite = false }: { preview: Websi
   const { business, headline, introduction, services, serviceAreas, actions } = preview;
   const nav = <>{services && <a href="#services">Services</a>}{serviceAreas && <a href="#locations">Areas We Serve</a>}<a href="#contact">Contact</a></>;
   return <article className={`granite-preview ${styles.preview} ${inter.className}`} aria-label={publicSite ? "Business website" : "Website preview"}>
-    {!publicSite && <div className={styles.notice}>Website preview · Read-only · Not published</div>}
+    {!publicSite && <div className={styles.notice}>Website preview · Read-only</div>}
     <header className={styles.header}>
       {actions.phone && <div className={styles.mobilePhone}><Phone size={18} aria-hidden="true" /> Call Now: <a href={actions.phone}>{business.phone}</a></div>}
       <div className={styles.headerInner}>
@@ -46,12 +46,12 @@ export function GranitePreview({ preview, publicSite = false }: { preview: Websi
       </div></div>
     </section>
     <section className={styles.contactSection} id="contact" aria-labelledby="contact-title">
-      <div className={`${styles.container} ${styles.contactGrid}`}>
+      <div className={`${styles.container} ${styles.contactGrid} ${publicSite ? styles.publicContactGrid : ""}`}>
         <div><h2 id="contact-title">{introduction ? `About ${business.name}` : "Contact Us"}</h2>
           {introduction && <p className={styles.introduction}>{introduction}</p>}
           <Contact preview={preview} />
         </div>
-        <div className={styles.demo}>
+        {!publicSite && <div className={styles.demo}>
           <p>Demo only — this form sends nothing.</p>
           <fieldset disabled aria-label="Demo contact form">
             <label>Name<input placeholder="Your Name" /></label>
@@ -59,7 +59,7 @@ export function GranitePreview({ preview, publicSite = false }: { preview: Websi
             <label>Message<textarea placeholder="How can we help?" /></label>
             <button type="button" disabled>Contact us</button>
           </fieldset>
-        </div>
+        </div>}
       </div>
     </section>
     {services && <section className={styles.section} id="services" aria-labelledby="services-title">

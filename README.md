@@ -1,8 +1,8 @@
 # Weblix Platform
 
-Weblix is a multi-tenant website management platform I'm building to simplify creating and maintaining websites for local businesses. It brings business information, website content, and eventually publishing into one application.
+Weblix is a multi-tenant website management platform I'm building to simplify creating and maintaining websites for local businesses. It brings business information, website content, and website previews into one application.
 
-Today, you can manage businesses, edit structured website content, preview a roofing website from saved data, and review and confirm CSV imports. AI copy generation and publishing are still planned.
+Today, you can manage businesses, edit structured website content, privately preview a roofing website from saved data, configure publishing, and review and confirm CSV imports. AI copy generation is not implemented.
 
 Built with **Next.js, React, TypeScript, and Supabase/PostgreSQL**.
 
@@ -15,11 +15,12 @@ Built with **Next.js, React, TypeScript, and Supabase/PostgreSQL**.
 ## Key features
 
 - **Business management:** create, view, edit, and delete business records, with contact and location details.
-- **Publishing settings:** the business edit page saves a unique subdomain and a Published switch, off by default. Public subdomain routing is still planned; this switch alone does not expose the site.
+- **Publishing settings:** the business edit page saves a unique subdomain and a Published switch, off by default. The public-site route serves published businesses when `ROOT_DOMAIN` and the public website migration are configured.
 - **Website content editing:** save a headline, introduction, ordered services, and service areas. Validation keeps failed edits in the form so you can correct them.
-- **[Read-only website preview](https://github.com/kaylahellbusch/weblix-platform/pull/69):** open **Preview website** from business details to see saved facts and content in the Granite roofing design. Empty sections are omitted, and the demo contact form sends nothing.
+- **[Read-only website preview](https://github.com/kaylahellbusch/weblix-platform/pull/69):** open **Preview website** from business details to see saved facts and content in the Granite roofing design. Empty sections are omitted, and the private preview's demo contact form sends nothing.
 - **CSV review and import:** inspect valid rows, errors, and duplicates before confirming. The import saves valid unique rows together, with a way to retry if the response is lost.
 - **Account separation:** each signed-in account manages its own businesses and content, with access checks in both the app and database.
+- **Authentication:** existing accounts can sign in, reset a password, and update it after a valid recovery link. A signup page exists but is off unless `SIGNUP_ENABLED` is exactly `"true"`.
 
 ### Authenticated business workflow
 
@@ -27,7 +28,7 @@ Sign in at `/login`, add an example business from `/admin`, then open its **Cont
 
 For a concrete example, upload a file with one valid row, a copy of that row, and a row with an invalid email. Review shows **1 valid, 1 duplicate, and 1 invalid**. Cancel saves nothing; confirming saves one business. The [full walkthrough](docs/development.md#authenticated-business-workflow) includes the file and expected results.
 
-Explore the account-free [demo](https://weblix-platform.vercel.app/demo): fictional businesses, read-only content examples, and CSV validation in browser memory. Reload restores the current page’s initial state; Reset demo returns to the business grid and clears the CSV review. Nothing is imported or saved. The demo excludes live preview and publishing. There is no signup flow yet. [Local setup](#local-development) creates test accounts; an existing installation requires an account in its Supabase project. The content editor saves copy; **Preview website** on business details renders it privately for the owner. Previews remain private. Owners can publish a business at its configured subdomain when public hosting is enabled.
+Explore the account-free [demo](https://weblix-platform.vercel.app/demo): fictional businesses, read-only content examples, and CSV validation in browser memory. Reload restores the current page’s initial state; Reset demo returns to the business grid and clears the CSV review. Nothing is imported or saved. The demo excludes the signed-in preview and publishing controls. [Local setup](#local-development) creates test accounts; an existing installation requires an account in its Supabase project. The content editor saves copy; **Preview website** on business details renders it privately for the owner. A published business can be served at its subdomain once [public hosting is configured](#public-business-sites).
 
 ## Architecture
 
@@ -63,7 +64,7 @@ The [migrations](supabase/migrations) define three tables: `businesses` holds bu
 
 **Solution:** Save the content as one JSON document in a single database operation, separate from business facts. Zod checks field names, lengths, and list sizes; database constraints also reject malformed documents. A [mapping function](apps/web/lib/website-content/preview.ts) prepares the data for the server-rendered preview without inventing missing business claims.
 
-**Tradeoff:** The last successful save wins. There is no revision history or merging of concurrent edits. The preview supports roofing only; it has no public hosting or publishing.
+**Tradeoff:** The last successful save wins. There is no revision history or merging of concurrent edits. The current Granite design supports roofing content; public-site rendering reuses the same preview model when publishing is configured.
 
 **Evidence:** [Content schema](apps/web/lib/website-content/schema.ts), [persistence behavior](docs/website-content/persistence.md), and [implementation and testing in PR #25](https://github.com/kaylahellbusch/weblix-platform/pull/25).
 
@@ -101,8 +102,9 @@ These checks cover specific behavior. A hosted installation still needs its migr
 
 ## Current status
 
-- **Implemented:** existing-account sign-in/out; business management with [search and business view options](https://github.com/kaylahellbusch/weblix-platform/pull/46); saved website copy and an owner-only Granite roofing preview; CSV review, confirmation, and same-request retries; [account-free demo](https://github.com/kaylahellbusch/weblix-platform/issues/44); a [public homepage](https://github.com/kaylahellbusch/weblix-platform/pull/51) deployed to production when CI passes on `main`; local database tools and application CI.
-- **Planned:** AI copy generation, publishing, custom domains, and signup aren't implemented.
+- **Implemented:** existing-account sign-in/out, password reset and update; business management with [search and business view options](https://github.com/kaylahellbusch/weblix-platform/pull/46); saved website copy and an owner-only Granite roofing preview; publishing settings and a public-site route; CSV review, confirmation, and same-request retries; [account-free demo](https://github.com/kaylahellbusch/weblix-platform/issues/44); a [public homepage](https://github.com/kaylahellbusch/weblix-platform/pull/51); local database tools and application CI.
+- **Hosted status:** business subdomains are not live on the hosted site today; an unused subdomain serves the Weblix homepage. Hosted signup/reset email delivery is unverified.
+- **Not implemented:** AI copy generation.
 
 ## Local development
 
@@ -132,4 +134,4 @@ See the [development guide](docs/development.md) for account details, environmen
 
 ### Public business sites
 
-Set the server-only `ROOT_DOMAIN` to your root domain (for example, `useweblix.com`) and configure wildcard DNS in your hosting provider. With it unset, routing behaves as before. The apex, `www`, and `*.vercel.app` serve the normal app. Locally set `ROOT_DOMAIN=localhost` and visit `<subdomain>.localhost:3000`. Only published businesses appear, using the same Granite rendering as the owner preview without its preview bar. Public reads use a narrow anonymous database function; pages are rendered on each request so unpublishing takes effect on the next request. Apply the public website migration before enabling the domain.
+Set the server-only `ROOT_DOMAIN` to your root domain (for example, `useweblix.com`) and configure wildcard DNS in your hosting provider. With it unset, routing behaves as before. The apex, `www`, and `*.vercel.app` serve the normal app. Locally set `ROOT_DOMAIN=localhost` and visit `<subdomain>.localhost:3000`. Only published businesses appear, using the same Granite rendering as the owner preview without its preview bar or demo contact form. Public reads use a narrow anonymous database function; pages are rendered on each request so unpublishing takes effect on the next request. Apply the public website migration before enabling the domain.

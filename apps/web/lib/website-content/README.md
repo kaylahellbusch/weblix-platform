@@ -16,7 +16,7 @@ to the business name. Missing introduction and empty arrays omit their section
 keys. Missing or invalid contacts omit their action keys. Phones allow digits,
 an optional leading plus and common formatting. Emails validate and are URI
 encoded. Websites require HTTP(S). Invalid contact values remain in business facts.
-No claims are generated. There is no persistence, renderer, UI, AI or publishing.
+No claims are generated. Persistence is handled by the website-content repository, and the Granite preview renders this model for the private preview and configured public sites. AI copy generation is not part of this package.
 
 Synthetic fixtures are in `fixtures.ts`. Reproduce runtime examples from apps/web:
 

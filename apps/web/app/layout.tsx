@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Weblix Platform",
-  description: "A clean foundation for business data and website generation workflows.",
+  description: "A workspace for business details, website content, CSV imports, and private roofing previews.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
