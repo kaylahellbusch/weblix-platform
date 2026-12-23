@@ -1,10 +1,12 @@
 import { Brand } from "@/app/ui/brand";
+import { requireAppHost } from "@/lib/auth/canonical";
 import { ResetPasswordForm } from "./reset-password-form";
 
 export default async function ResetPasswordPage({
   searchParams,
 }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
+  await requireAppHost(error === "expired" ? "/reset-password?error=expired" : "/reset-password");
   return (
     <main className="login-screen flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
       <section className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
