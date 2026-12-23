@@ -27,7 +27,7 @@ Sign in at `/login`, add an example business from `/admin`, then open its **Cont
 
 For a concrete example, upload a file with one valid row, a copy of that row, and a row with an invalid email. Review shows **1 valid, 1 duplicate, and 1 invalid**. Cancel saves nothing; confirming saves one business. The [full walkthrough](docs/development.md#authenticated-business-workflow) includes the file and expected results.
 
-There isn't an account-free demo or signup flow yet. [Local setup](#local-development) creates test accounts; an existing installation requires an account in its Supabase project. The content editor saves copy; **Preview website** on business details renders it privately for the owner. Previews remain private. Owners can publish a business at its configured subdomain when public hosting is enabled.
+Explore the account-free [demo](https://weblix-platform.vercel.app/demo): fictional businesses, read-only content examples, and CSV validation in browser memory. Reload or Reset demo restores the initial grid and clears the CSV review; nothing is imported or saved. The demo excludes live preview and publishing. There is no signup flow yet. [Local setup](#local-development) creates test accounts; an existing installation requires an account in its Supabase project. The content editor saves copy; **Preview website** on business details renders it privately for the owner. Previews remain private. Owners can publish a business at its configured subdomain when public hosting is enabled.
 
 ## Architecture
 

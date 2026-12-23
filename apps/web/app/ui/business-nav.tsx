@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { Icon } from "./ui-icon";
 
-export function BusinessNav({ id, name }: { id: string; name?: string }) {
+export function BusinessNav({ id, name, basePath = "/admin", showSettings = true }: { id: string; name?: string; basePath?: "/admin" | "/demo"; showSettings?: boolean }) {
   const pathname = usePathname();
   const menu = useRef<HTMLDetailsElement>(null);
   // The phone menu floats over the page, so a tap elsewhere or Escape closes it.
@@ -29,9 +29,9 @@ export function BusinessNav({ id, name }: { id: string; name?: string }) {
   // Details also covers the edit page.
   const current = content ? "Content" : settings ? "Settings" : "Details";
   const links = <nav className="workspace-nav" aria-label="Business pages">
-    <Link href={`/admin/businesses/${id}`} aria-current={current === "Details" ? "page" : undefined}><Icon name="details" />Details</Link>
-    <Link href={`/admin/businesses/${id}/content`} aria-current={content ? "page" : undefined}><Icon name="content" />Content</Link>
-    <Link href={`/admin/businesses/${id}/settings`} aria-current={settings ? "page" : undefined}><Icon name="settings" />Settings</Link>
+    <Link href={`${basePath}/businesses/${id}`} aria-current={current === "Details" ? "page" : undefined}><Icon name="details" />Details</Link>
+    <Link href={`${basePath}/businesses/${id}/content`} aria-current={content ? "page" : undefined}><Icon name="content" />Content</Link>
+    {showSettings && <Link href={`${basePath}/businesses/${id}/settings`} aria-current={settings ? "page" : undefined}><Icon name="settings" />Settings</Link>}
   </nav>;
   return <>
     <div className="desktop-nav">{links}</div>
