@@ -36,7 +36,7 @@ Explore the account-free [demo](https://weblix-platform.vercel.app/demo): fictio
 
 ## Architecture
 
-Weblix runs as **one Next.js App Router application**. Server-rendered pages load data; interactive forms call server actions to check access and validate input. Repository functions for signed-in workflows handle database access through the signed-in user's session. Public sites use a cookie-free anonymous Supabase client that calls the `read_public_website` security definer function, rather than using a visitor's signed-in session. PostgreSQL row-level security (RLS) checks which records that user can read or change.
+Weblix runs as **one Next.js App Router application**. Server-rendered pages load data; interactive forms call server actions to check access and validate input. Repository functions for signed-in workflows handle database access through the signed-in user's session. PostgreSQL row-level security (RLS) checks which records that user can read or change. Public sites use a cookie-free anonymous Supabase client that calls the `read_public_website` security definer function, rather than using a visitor's signed-in session.
 
 | Component | Responsibility |
 | --- | --- |
@@ -105,7 +105,7 @@ Planning and coordination sit outside the application runtime. These instruction
 - **Automatic in [CI](.github/workflows/ci.yml):** lint, TypeScript checks, Vitest/Testing Library tests, and a production build on pull requests and pushes to `main`.
 - **Run separately:** [local database checks and pgTAP suites](docs/local-database-tests.md) for validation and access rules, plus [HTTP import tests](scripts/tests/test_business_import.py) for transactions, simultaneous requests, and retries. These don't run in application CI.
 - **Run manually:** Playwright specs in [`apps/web/e2e`](apps/web/e2e) for browser workflows and visual evidence. They don't run in CI.
-- **Configuration:** the app uses the signed-in user's session and a Supabase publishable key. CSV confirmation needs a stable server-only signing secret. Uploads stay in memory, limited to 1 MiB and 500 nonblank data rows. Keep secrets and customer data out of Git and test reports.
+- **Configuration:** signed-in workflows use the signed-in user's session. Public sites read through a cookie-free anonymous client with the same Supabase publishable key. CSV confirmation needs a stable server-only signing secret. Uploads stay in memory, limited to 1 MiB and 500 nonblank data rows. Keep secrets and customer data out of Git and test reports.
 
 These checks cover specific behavior. A hosted installation still needs its migrations, settings, and signed-in workflows checked; passing tests or a successful deployment doesn't establish production readiness. See the [hosted setup and permission checks](docs/hosted-setup.md).
 
