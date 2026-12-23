@@ -17,6 +17,7 @@ export function MobileNavigation() {
       }}>
         <a href="#how-it-works">How it works</a>
         <a href="#workspace-examples">Workspace examples</a>
+        <a href="/demo">Try demo</a>
         <a href="/login">Log in</a>
       </nav>
     </details>

@@ -44,6 +44,16 @@ describe("business browsing", () => {
     fireEvent.click(screen.getByRole("button", { name: "Compact" }));
     expect(screen.getByRole("button", { name: "Compact" })).toHaveAttribute("aria-pressed", "true");
   });
+  it("keeps demo view changes ephemeral and routes examples away from authenticated editing", () => {
+    localStorage.setItem("weblix-business-view", "compact");
+    render(<BusinessViews businesses={businesses} demo />);
+    expect(screen.getByRole("button", { name: "Grid" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Compact" }));
+    fireEvent.click(screen.getByRole("button", { name: "Grid" }));
+    expect(localStorage.getItem("weblix-business-view")).toBe("compact");
+    expect(screen.getByRole("link", { name: "View content example for Willow & Pine" })).toHaveAttribute("href", "/demo/businesses/one/content");
+    expect(screen.queryByRole("link", { name: /Edit website/ })).not.toBeInTheDocument();
+  });
   it("provides an intentional empty state", () => {
     render(<BusinessViews businesses={[]} />);
     expect(screen.getByText("No businesses yet")).toBeInTheDocument();

@@ -47,7 +47,7 @@ export default function Home() {
             <p className="home-eyebrow">For local business website managers</p>
             <h1 id="hero-title">Your clients.<br />A little more organized.</h1>
             <p className="home-lead">One workspace to organize client details and keep their website content in order.</p>
-            <div className="home-actions"><a href="/login" className="home-button">Log in</a><a href="#workspace-examples" className="home-button home-secondary">Explore the workspace</a></div>
+            <div className="home-actions"><a href="/login" className="home-button">Log in</a><a href="/demo" className="home-button home-secondary">Try demo</a></div>
           </div>
           <figure className="hero-examples">
             <div className="hero-collage">
@@ -80,7 +80,7 @@ export default function Home() {
         </section>
         <section className="home-cta" aria-labelledby="cta-title"><h2 id="cta-title">Your next client update starts here.</h2><a href="/login" className="home-button">Log in</a></section>
       </main>
-      <footer className="home-footer"><Link href="/" aria-label="Weblix home"><Brand /></Link><nav aria-label="Footer navigation"><a href="#how-it-works">How it works</a><a href="#workspace-examples">Workspace examples</a><a href="https://github.com/kaylahellbusch/weblix-platform">GitHub</a><a href="/login">Log in</a></nav><p>© {new Date().getFullYear()} Weblix</p></footer>
+      <footer className="home-footer"><Link href="/" aria-label="Weblix home"><Brand /></Link><nav aria-label="Footer navigation"><a href="#how-it-works">How it works</a><a href="#workspace-examples">Workspace examples</a><a href="https://github.com/kaylahellbusch/weblix-platform">GitHub</a><a href="/demo">Try demo</a><a href="/login">Log in</a></nav><p>© {new Date().getFullYear()} Weblix</p></footer>
     </div>
   </div>;
 }

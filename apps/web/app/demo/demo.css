@@ -1,0 +1,22 @@
+.demo-notice { padding: 16px 20px; border: 1px solid #566171; border-radius: 12px; background: white; margin-bottom: 28px; font-size: .875rem; }
+.demo-notice p { margin: 4px 0 12px; max-width: 85ch; }
+.demo-notice .secondary { display: inline-flex; }
+.demo-explanation { margin-bottom: 24px; color: #566171; }
+.demo-content { display: grid; gap: 24px; max-width: 1000px; margin-inline: auto; }
+.demo-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.demo-workspace dt { font-size: .875rem; font-weight: 600; color: #566171; margin-bottom: 4px; }
+.demo-workspace dd { overflow-wrap: anywhere; }
+.demo-content dl { display: grid; gap: 20px; }
+.demo-workspace textarea { width: 100%; display: block; padding: 12px; border: 1px solid #566171; border-radius: 8px; }
+.demo-workspace .workspace-sidebar .field-help a { text-decoration: underline; }
+@media (max-width: 700px) {
+  .demo-workspace .workspace-sidebar { flex-wrap: wrap; grid-template-columns: minmax(0, 1fr); }
+  .demo-workspace .workspace-nav { display: grid; gap: 8px; }
+  .demo-workspace .mobile-nav { min-width: 0; }
+  .demo-workspace .mobile-nav summary { overflow-wrap: anywhere; }
+  .demo-workspace .view-switch { flex-wrap: wrap; max-width: 100%; }
+  .demo-workspace .view-switch button { white-space: nowrap; }
+  .demo-workspace .workspace-sidebar > p { display: none; }
+  .demo-details { grid-template-columns: minmax(0, 1fr); }
+  .demo-workspace .editor-header { position: static; }
+}

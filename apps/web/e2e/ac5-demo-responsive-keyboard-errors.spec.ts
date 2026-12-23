@@ -1,0 +1,67 @@
+import AxeBuilder from "@axe-core/playwright";
+import { test, expect } from "@playwright/test";
+import { captureDemo } from "./demo-evidence";
+
+for (const width of [320, 375, 1280]) test(`AC5: keyboard, no-results, CSV errors and reflow at ${width}px and 200% text`, async ({ page }, info) => {
+  await page.setViewportSize({ width, height: 900 });
+  await page.goto(`${process.env.BASE_URL}/demo`);
+  const content = page.locator("#workspace-content");
+  const search = page.getByRole("searchbox");
+  await expect(search).toBeVisible();
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await search.focus();
+  await expect(search).toBeFocused();
+  await page.keyboard.type("missing business");
+  await expect(search).toHaveValue("missing business");
+  await expect(page.getByRole("heading", { name: "No matching businesses" })).toBeVisible();
+  await expect(page.locator(".business-card")).toHaveCount(0);
+  await expect(content.getByRole("status")).toContainText("0 businesses matching your search");
+  const compact = page.getByRole("button", { name: "Compact", exact: true });
+  await compact.focus();
+  await expect(compact).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(compact).toHaveAttribute("aria-pressed", "true");
+  const clearSearch = page.getByRole("button", { name: "Clear search" });
+  await clearSearch.focus();
+  await expect(clearSearch).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(search).toHaveValue("");
+  await expect(page.locator(".business-card")).toHaveCount(3);
+  expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
+  await page.addStyleTag({ content: "html { font-size: 200%; }" });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  if (width <= 700) {
+    const headerLayout = await page.evaluate(() => {
+      const brand = document.querySelector(".demo-workspace .brand")?.getBoundingClientRect();
+      const menu = document.querySelector(".demo-workspace .mobile-nav summary")?.getBoundingClientRect();
+      if (!brand || !menu) return { found: false, separated: false };
+      return { found: true, separated: menu.top >= brand.bottom };
+    });
+    expect(headerLayout.found).toBe(true);
+    expect(headerLayout.separated).toBe(true);
+  }
+  await captureDemo(page, info, `demo-reflow-${width}.png`);
+  await page.getByRole("link", { name: "Try CSV review", exact: true }).click();
+  await page.getByLabel("CSV text", { exact: true }).fill("wrong,headers\nA,B");
+  const reviewCsv = page.getByRole("button", { name: "Review CSV", exact: true });
+  await reviewCsv.focus();
+  await expect(reviewCsv).toBeFocused();
+  await page.keyboard.press("Enter");
+  const csvAlert = content.getByRole("alert");
+  await expect(csvAlert).toHaveCount(1);
+  await expect(csvAlert).toContainText("invalid headers");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByLabel("CSV text", { exact: true }).fill('name,industry\n"unterminated,Test');
+  await reviewCsv.click();
+  await expect(csvAlert).toHaveCount(1);
+  await expect(csvAlert).toContainText("malformed csv");
+  await page.getByRole("button", { name: "Restore sample" }).click();
+  await expect(page.getByLabel("CSV text", { exact: true })).toHaveValue(/name,industry/);
+  await expect(csvAlert).toHaveCount(0);
+  await reviewCsv.click();
+  await expect(content.getByRole("status")).toContainText("1 valid, 1 invalid, 1 duplicate");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
+  expect(errors).toEqual([]);
+});

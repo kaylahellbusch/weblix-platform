@@ -29,10 +29,11 @@ function websiteLabel (website: string | null) {
     return website
   }
 }
-export function BusinessViews ({ businesses }: { businesses: Business[] }) {
+export type BusinessSummary = Pick<Business, 'id' | 'name' | 'industry' | 'website' | 'city' | 'state'>
+export function BusinessViews ({ businesses, demo = false }: { businesses: BusinessSummary[]; demo?: boolean }) {
   const stored = useSyncExternalStore(subscribe, storedView, () => 'grid')
   const [chosen, setChosen] = useState<string>()
-  const view = chosen ?? stored
+  const view = chosen ?? (demo ? 'grid' : stored)
   const [search, setSearch] = useState('')
   const query = search.trim().toLocaleLowerCase()
   const matches = businesses.filter(business =>
@@ -50,6 +51,7 @@ export function BusinessViews ({ businesses }: { businesses: Business[] }) {
   )
   function select (next: string) {
     setChosen(next)
+    if (demo) return
     try {
       localStorage.setItem(preferenceKey, next)
       window.dispatchEvent(new Event('weblix-view'))
@@ -115,7 +117,7 @@ export function BusinessViews ({ businesses }: { businesses: Business[] }) {
               </div>
               <div className='business-meta'>
                 <h2>
-                  <Link className='business-name' href={`/admin/businesses/${business.id}`}>
+                  <Link className='business-name' href={`/${demo ? 'demo' : 'admin'}/businesses/${business.id}`}>
                     {business.name}
                   </Link>
                 </h2>
@@ -133,10 +135,10 @@ export function BusinessViews ({ businesses }: { businesses: Business[] }) {
               <div className='business-actions'>
                 <Link
                   className='secondary'
-                  href={`/admin/businesses/${business.id}/content`}
-                  aria-label={`Edit website for ${business.name}`}
+                  href={`/${demo ? 'demo' : 'admin'}/businesses/${business.id}/content`}
+                  aria-label={`${demo ? 'View content example for' : 'Edit website for'} ${business.name}`}
                 >
-                  Edit website <Icon name='arrow' />
+                  {demo ? 'View content example' : 'Edit website'} <Icon name='arrow' />
                 </Link>
               </div>
             </li>
