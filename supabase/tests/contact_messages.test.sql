@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(27);
+select plan(29);
 select ok((select relforcerowsecurity from pg_class where oid = 'public.contact_messages'::regclass), 'Contact messages force RLS');
 select ok(not has_table_privilege('anon', 'public.contact_messages', 'SELECT'), 'Anon has no table grant');
 select ok(not has_table_privilege('anon', 'public.contact_messages', 'INSERT'), 'Anon cannot insert directly');
@@ -30,6 +30,8 @@ select throws_ok($$select * from public.contact_messages$$, '42501', null, 'Anon
 select throws_ok($$insert into public.contact_messages(business_id, name, email, message) values ('73000000-0000-4000-8000-000000000011', 'Direct', 'direct@example.test', 'Nope')$$, '42501', null, 'Anon cannot insert contact messages');
 select is(public.submit_contact_message('unknown-contact', 'Visitor', '', 'visitor@example.test', 'Hello', ''), false, 'Unknown site reveals nothing');
 select is(public.submit_contact_message('contact-private', 'Visitor', '', 'visitor@example.test', 'Hello', ''), false, 'Unpublished site rejects submissions');
+select is(public.submit_contact_message('contact-a', '   ', '', 'visitor@example.test', 'Hello', ''), false, 'Blank visitor name is rejected');
+select is(public.submit_contact_message('contact-a', 'Visitor', '', 'visitor@example.test', '   ', ''), false, 'Blank visitor message is rejected');
 set local timezone = 'Etc/GMT+12';
 select is(public.submit_contact_message('contact-a', '  Trimmed visitor  ', ' 555-0100 ', ' ', '  Hello from a visitor  ', ''), true, 'Published site accepts a valid submission');
 reset role;
