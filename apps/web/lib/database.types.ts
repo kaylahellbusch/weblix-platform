@@ -78,9 +78,9 @@ export interface Database {
         ];
       };
       contact_messages: {
-        Row: { id: string; business_id: string; name: string; phone: string | null; email: string | null; message: string; is_read: boolean; created_at: string };
-        Insert: { id?: string; business_id: string; name: string; phone?: string | null; email?: string | null; message: string; is_read?: boolean; created_at?: string };
-        Update: { id?: string; business_id?: string; name?: string; phone?: string | null; email?: string | null; message?: string; is_read?: boolean; created_at?: string };
+        Row: { id: string; business_id: string; name: string; phone: string | null; email: string | null; message: string; is_read: boolean; is_overflow: boolean; created_at: string };
+        Insert: { id?: string; business_id: string; name: string; phone?: string | null; email?: string | null; message: string; is_read?: boolean; is_overflow?: boolean; created_at?: string };
+        Update: { id?: string; business_id?: string; name?: string; phone?: string | null; email?: string | null; message?: string; is_read?: boolean; is_overflow?: boolean; created_at?: string };
         Relationships: [{ foreignKeyName: "contact_messages_business_id_fkey"; columns: ["business_id"]; isOneToOne: false; referencedRelation: "businesses"; referencedColumns: ["id"] }];
       };
     };
