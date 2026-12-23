@@ -65,6 +65,10 @@ test('published site accepts busy-period messages and directs the visitor to bus
 
     await fixture.page.goto(`${fixture.page.url().split('/admin/')[0]}${fixture.path}/messages`);
     await expect(fixture.page.getByRole('article')).toHaveCount(6);
+
+    fixture.page.once('dialog', dialog => dialog.accept());
+    await fixture.page.getByRole('button', { name: 'Delete all 1 shown', exact: true }).click();
+    await expect(fixture.page.getByRole('article')).toHaveCount(5);
   } finally {
     await visitor.close();
     await fixture.owner.close();

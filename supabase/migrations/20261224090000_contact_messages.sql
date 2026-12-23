@@ -20,9 +20,9 @@ create index contact_messages_business_created_at_idx
 create index contact_messages_business_unread_idx
   on public.contact_messages (business_id, is_read)
   where not is_read;
-create index contact_messages_business_unread_overflow_idx
-  on public.contact_messages (business_id, created_at, id)
-  where is_overflow and not is_read;
+create index contact_messages_business_overflow_idx
+  on public.contact_messages (business_id)
+  where is_overflow;
 
 alter table public.contact_messages enable row level security;
 alter table public.contact_messages force row level security;
@@ -78,9 +78,9 @@ declare
   clean_message text := nullif(btrim(visitor_message, U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'), '');
   is_overflow_submission boolean;
 begin
-  -- Silently accept bots without storing their submission or consuming a rate
-  -- limit. A visible rejection only teaches them how to evade the honeypot.
-  if coalesce(honeypot, '') <> '' then return true; end if;
+  -- A filled honeypot stores nothing. It is still a rejection: a real visitor
+  -- whose browser filled the hidden field must not be told the message was sent.
+  if coalesce(honeypot, '') <> '' then return false; end if;
   select b.id into target_business from public.businesses b
     where b.subdomain = site_subdomain and b.published = true;
   if target_business is null then return false; end if;
@@ -99,16 +99,11 @@ begin
         and created_at >= now() - interval '10 minutes') >= 5
     or (select count(*) from public.contact_messages
       where business_id = target_business and not is_overflow and not is_read) >= 200;
-  if is_overflow_submission then
-    delete from public.contact_messages
-    where id in (
-      select id from (
-        select id, row_number() over (order by created_at desc, id desc) as keep_rank
-        from public.contact_messages
-        where business_id = target_business and is_overflow and not is_read
-      ) overflow_rows
-      where keep_rank > 499
-    );
+  -- The busy-period section is bounded, read or unread. When it is full, reject
+  -- the new message: nothing already accepted is ever removed to make room.
+  if is_overflow_submission and (select count(*) from public.contact_messages
+      where business_id = target_business and is_overflow) >= 500 then
+    return false;
   end if;
   insert into public.contact_messages(business_id, name, phone, email, message, is_overflow)
     values (target_business, clean_name, clean_phone, clean_email, clean_message, is_overflow_submission);

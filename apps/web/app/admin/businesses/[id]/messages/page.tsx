@@ -6,8 +6,8 @@ import { getOwnedBusiness } from "@/lib/businesses/owned";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { listMessagesForOwner } from "@/lib/businesses/messages";
 import { safeContactActions } from "@/lib/website-content/preview";
-import { deleteMessageAction, setMessageReadAction } from "./actions";
-import { DeleteMessageButton } from "./delete-message-button";
+import { deleteBusyMessagesAction, deleteMessageAction, setMessageReadAction } from "./actions";
+import { DeleteBusyMessagesButton, DeleteMessageButton } from "./delete-message-button";
 
 const dateFormatter = new Intl.DateTimeFormat("en", { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
 
@@ -31,7 +31,7 @@ export default async function MessagesPage({ params, searchParams }: { params: P
     {error && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">We could not update that message. Please try again.</p>}
     {messages.normal.length === 0 && messages.overflow.length === 0 ? <div className="rounded-xl border border-slate-200 bg-white p-6"><h2>No messages yet</h2><p className="mt-2 text-slate-600">Messages from your published website will appear here.</p></div> : <>
       {messages.normal.length > 0 && renderMessages(messages.normal)}
-      {messages.overflow.length > 0 && <section className="mt-8"><h2 className="mb-2 text-lg font-semibold">Messages received during busy periods</h2><p className="mb-4 text-sm text-slate-600">Arrived during a busy period. These may include spam. Only the newest 500 unread are kept.</p>{renderMessages(messages.overflow)}</section>}
+      {messages.overflow.length > 0 && <section className="mt-8"><h2 className="mb-2 text-lg font-semibold">Messages received during busy periods</h2><p className="mb-4 text-sm text-slate-600">Arrived during a busy period. These may include spam. This section holds 500, read or unread. When it is full, visitors sending during a busy period are told the message was not sent.</p>{messages.overflow.length >= 500 && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">This section is full. Delete messages here to make room.</p>}<form className="mb-4" action={deleteBusyMessagesAction.bind(null, id, messages.overflow.map(message => message.id))}><DeleteBusyMessagesButton count={messages.overflow.length} /></form>{renderMessages(messages.overflow)}</section>}
     </>}
   </>;
 }
