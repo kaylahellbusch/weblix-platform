@@ -5,7 +5,7 @@ import type { BusinessCsvResult } from "@/lib/business-csv/parser";
 export function CsvReview({ result }: { result: Extract<BusinessCsvResult, { ok: true }> }) {
   return <section aria-label="CSV review" className="space-y-4">
       <h3 className="section-heading">Normalized valid records</h3>
-      <div className="overflow-x-auto"><table className="w-full border-collapse text-left text-sm">
+      <div className="overflow-x-auto" role="region" aria-label="Valid business records" tabIndex={0}><table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">Valid unique business records</caption>
         <thead><tr>{["Record", ...CREATE_BUSINESS_FIELDS].map(field => <th className="border p-2" scope="col" key={field}>{field}</th>)}</tr></thead>
         <tbody>{result.rows.map(row => <tr key={row.record}><th scope="row" className="border p-2">{row.record}</th>{CREATE_BUSINESS_FIELDS.map(field => <td className="max-w-xs break-words border p-2" key={field}>{row.data[field] ?? "—"}</td>)}</tr>)}</tbody>

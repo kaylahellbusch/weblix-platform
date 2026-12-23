@@ -10,9 +10,12 @@
 .demo-workspace textarea { width: 100%; display: block; padding: 12px; border: 1px solid #566171; border-radius: 8px; }
 .demo-workspace .workspace-sidebar .field-help a { text-decoration: underline; }
 @media (max-width: 700px) {
-  .demo-workspace .workspace-sidebar { flex-wrap: wrap; }
+  .demo-workspace .workspace-sidebar { flex-wrap: wrap; grid-template-columns: minmax(0, 1fr); }
   .demo-workspace .workspace-nav { display: grid; gap: 8px; }
   .demo-workspace .mobile-nav { min-width: 0; }
+  .demo-workspace .mobile-nav summary { overflow-wrap: anywhere; }
+  .demo-workspace .view-switch { flex-wrap: wrap; max-width: 100%; }
+  .demo-workspace .view-switch button { white-space: nowrap; }
   .demo-workspace .workspace-sidebar > p { display: none; }
   .demo-details { grid-template-columns: minmax(0, 1fr); }
   .demo-workspace .editor-header { position: static; }

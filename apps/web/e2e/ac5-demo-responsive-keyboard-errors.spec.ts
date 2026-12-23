@@ -31,6 +31,16 @@ for (const width of [320, 375, 1280]) test(`AC5: keyboard, no-results, CSV error
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
   await page.addStyleTag({ content: "html { font-size: 200%; }" });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  if (width <= 700) {
+    const headerLayout = await page.evaluate(() => {
+      const brand = document.querySelector(".demo-workspace .brand")?.getBoundingClientRect();
+      const menu = document.querySelector(".demo-workspace .mobile-nav summary")?.getBoundingClientRect();
+      if (!brand || !menu) return { found: false, separated: false };
+      return { found: true, separated: menu.top >= brand.bottom };
+    });
+    expect(headerLayout.found).toBe(true);
+    expect(headerLayout.separated).toBe(true);
+  }
   await captureDemo(page, info, `demo-reflow-${width}.png`);
   await page.getByRole("link", { name: "Try CSV review", exact: true }).click();
   await page.getByLabel("CSV text", { exact: true }).fill("wrong,headers\nA,B");
