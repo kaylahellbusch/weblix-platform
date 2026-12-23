@@ -29,6 +29,18 @@ describe("public contact action", () => {
     expect(result.formError).toContain("555-0100");
     expect(result.success).toBeUndefined();
   });
+  it("passes the honeypot value to the service and never reports success when sending fails", async () => {
+    vi.mocked(submitPublicContactMessage).mockResolvedValue(false);
+    vi.mocked(readPublicContactDetails).mockResolvedValue({ phone: null, email: null });
+
+    const result = await submitContactAction(initial, form({
+      name: "Visitor", email: "visitor@example.test", message: "Hello", contact_check_7: "filled",
+    }));
+
+    expect(submitPublicContactMessage).toHaveBeenCalledWith(expect.objectContaining({ honeypot: "filled" }));
+    expect(result.success).toBeUndefined();
+    expect(result.formError).toBeDefined();
+  });
   it("rejects a submission without a phone or email before calling Supabase", async () => {
     const result = await submitContactAction(initial, form({ name: "Visitor", message: "Hello" }));
     expect(result.formError).toMatch(/phone number or email/i);
