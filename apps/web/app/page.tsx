@@ -7,7 +7,7 @@ import "./home/home.css";
 
 export const metadata: Metadata = {
   title: "Weblix — A workspace for your local business clients",
-  description: "Organize local business clients, review CSV imports, and keep business details and website content together in Weblix.",
+  description: "Organize business details, website content, CSV imports, and private roofing previews in Weblix.",
 };
 
 function ExamplePanel({ title, children, className = "" }: { title: string; children: ReactNode; className?: string }) {
@@ -75,7 +75,7 @@ export default function Home() {
           </ol>
         </section>
         <section className="home-editor home-section" aria-labelledby="editor-title">
-          <div><h2 id="editor-title">A place for the details.<br />Room for the words.</h2><p className="home-lead">Edit business details and saved website content in one focused workspace.</p><p className="editor-scope">Website rendering, live preview, and publishing are not available yet.</p><a href="/login" className="home-button">Log in</a></div>
+          <div><h2 id="editor-title">A place for the details.<br />Room for the words.</h2><p className="home-lead">Edit business details and saved website content in one focused workspace.</p><p className="editor-scope">Owners can privately preview a roofing website from saved content. Publishing to business subdomains is built but not turned on for this site yet.</p><a href="/login" className="home-button">Log in</a></div>
           <figure><ExamplePanel title="Juniper Flower Studio · Content" className="editor-example"><div className="illustrated-tabs"><strong>Content</strong><span>Details</span></div><div className="illustrated-editor"><h3>Homepage</h3><span className="example-label">Headline</span><p className="example-field">Flowers for everyday moments</p><span className="example-label">Introduction</span><p className="example-field">Seasonal flowers, thoughtfully arranged.</p></div></ExamplePanel><figcaption>Synthetic content illustration · not an interactive editor</figcaption></figure>
         </section>
         <section className="home-cta" aria-labelledby="cta-title"><h2 id="cta-title">Your next client update starts here.</h2><a href="/login" className="home-button">Log in</a></section>

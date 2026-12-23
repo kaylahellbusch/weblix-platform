@@ -32,6 +32,7 @@
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 32px; border-radius: 9999px; background: var(--green); color: white !important; }
 .contactSection { padding: 48px 0; background: #f8fafc; }
 .contactGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+.publicContactGrid { grid-template-columns: 1fr; }
 .introduction { margin-bottom: 24px !important; white-space: pre-line; color: #475569; }
 .contacts { display: grid; gap: 16px; color: #475569; }
 .contacts > div { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }

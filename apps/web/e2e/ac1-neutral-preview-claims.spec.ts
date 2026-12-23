@@ -20,7 +20,12 @@ for (const width of [375, 1280]) {
           : info.outputPath('contact-wording.png'), fullPage: true });
         await expect(article).not.toContainText(/free|estimate|guarantee|warranty|insured|licensed/i);
         await expect(article.getByRole('link', { name: 'Contact us', exact: true })).toHaveAttribute('href', '#contact');
-        await expect(article.getByRole('button', { name: 'Contact us', exact: true })).toBeDisabled();
+        if (publicSite) {
+          await expect(article.getByText('Demo only — this form sends nothing.')).toHaveCount(0);
+          await expect(article.getByRole('button', { name: 'Contact us', exact: true })).toHaveCount(0);
+        } else {
+          await expect(article.getByRole('button', { name: 'Contact us', exact: true })).toBeDisabled();
+        }
       } finally {
         await fixture?.owner.close();
       }
