@@ -101,8 +101,8 @@ These checks cover specific behavior. A hosted installation still needs its migr
 
 ## Current status
 
-- **Implemented:** existing-account sign-in/out; business management with [search and business view options](https://github.com/kaylahellbusch/weblix-platform/pull/46); saved website copy and an owner-only Granite roofing preview; CSV review, confirmation, and same-request retries; a [public homepage](https://github.com/kaylahellbusch/weblix-platform/pull/51) deployed to production when CI passes on `main`; local database tools and application CI.
-- **Planned:** [account-free demo](https://github.com/kaylahellbusch/weblix-platform/issues/44). AI copy generation, publishing, custom domains, and signup aren't implemented.
+- **Implemented:** existing-account sign-in/out; business management with [search and business view options](https://github.com/kaylahellbusch/weblix-platform/pull/46); saved website copy and an owner-only Granite roofing preview; CSV review, confirmation, and same-request retries; [account-free demo](https://github.com/kaylahellbusch/weblix-platform/issues/44); a [public homepage](https://github.com/kaylahellbusch/weblix-platform/pull/51) deployed to production when CI passes on `main`; local database tools and application CI.
+- **Planned:** AI copy generation, publishing, custom domains, and signup aren't implemented.
 
 ## Local development
 
