@@ -6,10 +6,11 @@ export async function proxy(request: NextRequest) {
   const subdomain = publicSubdomain(request.headers.get("host"), process.env.ROOT_DOMAIN);
   if (subdomain) {
     const destination = request.nextUrl.clone();
-    destination.pathname = "/public-site";
+    const tenantMetadataPath = request.nextUrl.pathname === "/robots.txt" || request.nextUrl.pathname === "/sitemap.xml";
+    destination.pathname = tenantMetadataPath ? `/public-site${request.nextUrl.pathname}` : "/public-site";
     destination.search = "";
     // Only the homepage is a public site; other app paths must not leak onto it.
-    if (request.nextUrl.pathname !== "/") destination.searchParams.set("missing", "1");
+    if (request.nextUrl.pathname !== "/" && !tenantMetadataPath) destination.searchParams.set("missing", "1");
     return NextResponse.rewrite(destination);
   }
   if ((request.nextUrl.pathname === "/admin" || request.nextUrl.pathname.startsWith("/admin/")) || ["/login", "/reset-password", "/update-password", "/signup", "/auth/confirm"].includes(request.nextUrl.pathname)) {

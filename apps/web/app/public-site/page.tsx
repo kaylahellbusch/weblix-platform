@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { GranitePreview } from "@/components/granite/preview";
-import { publicSubdomain } from "@/lib/website-content/host";
+import { publicSubdomain, publicWebsiteDescription, publicWebsiteUrl } from "@/lib/website-content/host";
 import { readPublicWebsite } from "@/lib/website-content/public";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +21,20 @@ async function getPreview(searchParams: Promise<{ missing?: string }>) {
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ missing?: string }> }): Promise<Metadata> {
   const preview = await getPreview(searchParams);
-  return { title: preview.business.name };
+  const requestHost = (await headers()).get("host");
+  const subdomain = publicSubdomain(requestHost, process.env.ROOT_DOMAIN);
+  const url = publicWebsiteUrl(subdomain, process.env.ROOT_DOMAIN, requestHost);
+  const description = publicWebsiteDescription(preview);
+  return {
+    title: preview.business.name,
+    description,
+    alternates: url ? { canonical: url } : undefined,
+    openGraph: {
+      title: preview.business.name,
+      description,
+      ...(url ? { url } : {}),
+    },
+  };
 }
 
 export default async function PublicSitePage({ searchParams }: { searchParams: Promise<{ missing?: string }> }) {

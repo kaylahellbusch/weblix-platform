@@ -21,6 +21,8 @@ describe("host proxy", () => {
   it("rewrites tenant hosts before auth and rejects app paths on tenant hosts", async () => {
     vi.stubEnv("ROOT_DOMAIN", "localhost");
     expect((await proxy(request("roof.localhost"))).headers.get("x-middleware-rewrite")).toBe("http://roof.localhost/public-site");
+    expect((await proxy(request("roof.localhost", "/robots.txt"))).headers.get("x-middleware-rewrite")).toBe("http://roof.localhost/public-site/robots.txt");
+    expect((await proxy(request("roof.localhost", "/sitemap.xml"))).headers.get("x-middleware-rewrite")).toBe("http://roof.localhost/public-site/sitemap.xml");
     expect((await proxy(request("roof.localhost", "/admin"))).headers.get("x-middleware-rewrite")).toBe("http://roof.localhost/public-site?missing=1");
     for (const path of ["/signup", "/reset-password", "/update-password", "/auth/confirm"]) {
       expect((await proxy(request("roof.localhost", path))).headers.get("x-middleware-rewrite")).toBe(`http://roof.localhost/public-site?missing=1`);
