@@ -20,6 +20,7 @@ describe("reset password action", () => {
     const result = await resetPasswordAction({}, data);
     expect(reset).toHaveBeenCalledWith("person@example.com", { redirectTo: "https://app.example.com/auth/confirm?next=/update-password" });
     expect(result.message).toContain("If an account exists");
+    expect(result.message).toContain("same browser");
   });
 
   it("does not send when production has no app URL", async () => {

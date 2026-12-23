@@ -24,7 +24,7 @@ describe("signup action", () => {
     const data = new FormData();
     data.set("email", "person@example.com");
     data.set("password", "synthetic-password");
-    expect(await signupAction({}, data)).toEqual({ message: "Check your email to finish creating your account." });
+    expect(await signupAction({}, data)).toEqual({ message: "Check your email to finish creating your account. Open the link in the same browser where you signed up." });
     expect(signUp).toHaveBeenCalledWith({ email: "person@example.com", password: "synthetic-password", options: { emailRedirectTo: "https://app.example.com/auth/confirm?next=/admin" } });
   });
 

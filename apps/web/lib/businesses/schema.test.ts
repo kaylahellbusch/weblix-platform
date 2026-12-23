@@ -54,4 +54,13 @@ describe("parseCreateBusinessInput", () => {
       expect(fields.website?.[0]).toMatch(/valid url/i);
     }
   });
+
+  it.each([
+    ["email", "x".repeat(255), /254 characters or less/i],
+    ["website", `https://${"x".repeat(2041)}.com`, /2048 characters or less/i],
+  ])("rejects an oversized %s with a field-specific message", (field, value, message) => {
+    const result = parseCreateBusinessInput(buildFormData({ name: "Synthetic", industry: "roofing", [field]: value }));
+    expect(result.success).toBe(false);
+    if (!result.success) expect(result.error.flatten().fieldErrors[field as "email" | "website"]?.[0]).toMatch(message);
+  });
 });

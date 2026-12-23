@@ -31,7 +31,7 @@ export const createBusinessSchema = z.object({
       const trimmed = value.trim();
       return trimmed.length > 0 ? trimmed : undefined;
     },
-    z.string().email("Enter a valid email address.").optional(),
+    z.string().max(254, "Email must be 254 characters or less.").email("Enter a valid email address.").optional(),
   ),
   website: z.preprocess(
     (value) => {
@@ -44,6 +44,7 @@ export const createBusinessSchema = z.object({
     },
     z
       .string()
+      .max(2048, "Website must be 2048 characters or less.")
       .url("Enter a valid URL, including http:// or https://.")
       .optional(),
   ),

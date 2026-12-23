@@ -15,7 +15,7 @@ select is((select content from public.read_public_website('public-roof')), '{"he
 select is((select array_agg(key order by key) from public.read_public_website('public-roof') r, jsonb_object_keys(to_jsonb(r)) key), array['city','content','email','industry','name','phone','state','website']::text[], 'Exactly preview fields; no IDs, account email, timestamps or publishing metadata');
 select is((select count(*)::int from public.read_public_website('private-roof')), 0, 'Unpublished data hidden');
 select is((select count(*)::int from public.read_public_website('unknown-roof')), 0, 'Unknown site empty');
-select is((select count(*)::int from public.businesses), 0, 'Direct business reads still blocked');
+select throws_ok($$select count(*)::int from public.businesses$$, '42501', null, 'Direct business reads still blocked');
 select throws_ok($$select * from public.website_content$$, '42501', null, 'Direct content reads still blocked');
 reset role;
 update public.businesses set published = false where subdomain = 'public-roof';

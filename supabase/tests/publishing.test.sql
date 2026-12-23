@@ -27,6 +27,6 @@ update public.businesses set subdomain = 'stolen', published = false where id = 
 reset role;
 select is((select subdomain from public.businesses where id = '71000000-0000-4000-8000-000000000011'), 'example-roof', 'Cross-owner update blocked');
 set local role anon;
-select is((select count(*)::int from public.businesses where subdomain = 'example-roof'), 0, 'Published does not grant anonymous access');
+select throws_ok($$select count(*)::int from public.businesses where subdomain = 'example-roof'$$, '42501', null, 'Direct business reads require authentication');
 select * from finish();
 rollback;

@@ -84,6 +84,16 @@ describe("CSV confirmation", () => {
     expect((await confirmBusinessCsvAction(data)).inserted).toBe(1);
     expect(rpc.mock.calls[0]).toEqual(rpc.mock.calls[1]);
   });
+  it("shows a friendly message when the owner limit is reached", async () => {
+    const data = upload("name,industry\nExample,roofing");
+    data.set("reviewToken", (await reviewBusinessCsvAction(data)).token!);
+    rpc.mockResolvedValueOnce({ data: null, error: { code: "WBL01" } });
+
+    const result = await confirmBusinessCsvAction(data);
+
+    expect(result).toEqual({ error: expect.stringMatching(/2,000 businesses/) });
+    expect(result.uncertain).toBeUndefined();
+  });
   it("authenticates before confirmation reads the upload", async () => {
     vi.mocked(requireAuthenticatedUser).mockRejectedValue(new Error("expired"));
     const data = upload("name,industry\nExample,roofing");

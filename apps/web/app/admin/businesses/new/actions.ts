@@ -38,6 +38,13 @@ export async function createBusinessAction(
     redirect("/login");
   }
 
+  if (result.status === "limit-reached") {
+    return {
+      values,
+      formError: "You have reached the limit of 2,000 businesses. Remove one before adding another.",
+    };
+  }
+
   if (result.status === "error") {
     return {
       values,

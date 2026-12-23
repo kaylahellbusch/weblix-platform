@@ -26,6 +26,24 @@ beforeEach(() => {
 });
 
 describe("auth proxy", () => {
+  it.each([
+    ["test", "http://localhost:3000", false],
+    ["production", "https://app.example.com", true],
+  ])("sets httpOnly cookies and secure cookies only for production HTTPS", async (nodeEnv, appUrl, secure) => {
+    vi.stubEnv("NODE_ENV", nodeEnv);
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", appUrl);
+    auth.getClaims.mockImplementation(async () => {
+      setAll([{ name: "sb-auth", value: "session", options: { path: "/" } }]);
+      return signedIn;
+    });
+
+    const response = await updateSession(request("/admin"));
+    const cookie = response.cookies.get("sb-auth");
+
+    expect(cookie?.httpOnly).toBe(true);
+    expect(cookie?.secure).toBe(secure ? true : undefined);
+  });
+
   it("lets a verified session through to /admin without a Supabase Auth round trip", async () => {
     auth.getClaims.mockResolvedValue(signedIn);
     const response = await updateSession(request("/admin/businesses/new"));

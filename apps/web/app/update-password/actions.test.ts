@@ -64,7 +64,7 @@ describe("update password action", () => {
     const data = new FormData();
     data.set("password", "new-password");
     data.set("confirmation", "new-password");
-    getClaims.mockResolvedValueOnce({ data: { claims: { amr: [{ method: "otp", timestamp: Math.floor(Date.now() / 1000) }] } } });
+    getClaims.mockResolvedValueOnce({ data: { claims: { amr: [{ method: "recovery", timestamp: Math.floor(Date.now() / 1000) }] } } });
     updateUser.mockResolvedValueOnce({ error: null });
     signOut.mockRejectedValueOnce(new Error("network failure")).mockResolvedValueOnce({ error: null });
     await updatePasswordAction({}, data);
@@ -72,11 +72,20 @@ describe("update password action", () => {
     expect(redirect).toHaveBeenCalledWith("/admin");
   });
 
+  it("rejects a recent one-time-link claim that is not a recovery", async () => {
+    const data = new FormData();
+    data.set("password", "new-password");
+    data.set("confirmation", "new-password");
+    getClaims.mockResolvedValueOnce({ data: { claims: { amr: [{ method: "otp", timestamp: Math.floor(Date.now() / 1000) }] } } });
+    expect((await updatePasswordAction({}, data)).error).toContain("Request a new link");
+    expect(updateUser).not.toHaveBeenCalled();
+  });
+
   it("rejects a stale recovery claim", async () => {
     const data = new FormData();
     data.set("password", "new-password");
     data.set("confirmation", "new-password");
-    getClaims.mockResolvedValueOnce({ data: { claims: { amr: [{ method: "otp", timestamp: Math.floor(Date.now() / 1000) - 901 }] } } });
+    getClaims.mockResolvedValueOnce({ data: { claims: { amr: [{ method: "recovery", timestamp: Math.floor(Date.now() / 1000) - 901 }] } } });
     expect((await updatePasswordAction({}, data)).error).toContain("Request a new link");
     expect(updateUser).not.toHaveBeenCalled();
   });

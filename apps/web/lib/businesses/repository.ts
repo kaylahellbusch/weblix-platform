@@ -4,6 +4,12 @@ import { isSubdomainUniqueViolation, SubdomainTakenError } from "./publishing";
 import type { UpdateBusinessInput } from "./schema";
 import type { CreateBusinessInput } from "@/lib/businesses/schema";
 
+export const BUSINESS_LIMIT_ERROR_CODE = "WBL01";
+
+export function isBusinessLimitError(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === BUSINESS_LIMIT_ERROR_CODE;
+}
+
 export type Business = Database["public"]["Tables"]["businesses"]["Row"];
 
 type AppSupabaseClient = SupabaseClient<Database>;
@@ -115,6 +121,7 @@ export async function createBusinessForOwner(
   if (error) {
     // Keep database details and submitted values out of the client response/logs.
     console.error("Business creation failed", { code: error.code });
+    if (isBusinessLimitError(error)) throw error;
     throw new Error("Unable to create business.");
   }
 

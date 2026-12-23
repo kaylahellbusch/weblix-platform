@@ -16,6 +16,7 @@ vi.mock("@/lib/businesses/repository", () => ({
   createBusinessForOwner: vi.fn(),
   getBusinessByIdForOwner: vi.fn(),
   listBusinessesByOwner: vi.fn(),
+  isBusinessLimitError: (error: unknown) => typeof error === "object" && error !== null && "code" in error && error.code === "WBL01",
 }));
 
 type AppSupabaseClient = SupabaseClient<Database>;
@@ -88,6 +89,15 @@ describe("business service auth and errors", () => {
     });
 
     expect(result.status).toBe("error");
+  });
+
+  it("returns a distinct result when the owner limit is reached", async () => {
+    const supabase = createSupabaseClientWithUser("user-1");
+    vi.mocked(createBusinessForOwner).mockRejectedValueOnce({ code: "WBL01" });
+
+    const result = await createBusinessForCurrentUser(supabase, { name: "Acme Roofing", industry: "roofing" });
+
+    expect(result.status).toBe("limit-reached");
   });
 
   it("returns empty list for unauthenticated users", async () => {

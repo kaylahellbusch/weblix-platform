@@ -3,6 +3,12 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase/env";
 
+function cookieOptions(options: Record<string, unknown> = {}) {
+  const configuredUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  const secure = process.env.NODE_ENV === "production" && configuredUrl?.startsWith("https://");
+  return { ...options, httpOnly: true, ...(secure ? { secure: true } : {}) };
+}
+
 function withSupabaseCookies(
   source: NextResponse,
   target: NextResponse,
@@ -31,7 +37,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
         response = NextResponse.next({ request });
 
         cookiesToSet.forEach(({ name, value, options }) => {
-          response.cookies.set(name, value, options);
+          response.cookies.set(name, value, cookieOptions(options));
         });
       },
     },

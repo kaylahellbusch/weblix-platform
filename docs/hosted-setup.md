@@ -8,6 +8,16 @@ A working local app doesn't tell you whether a hosted installation has been set 
 4. Use [`.env.example`](../apps/web/.env.example) to configure `NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and server-only `CSV_REVIEW_SECRET` (cryptographically random, at least 32 characters). Use the publishable key, not a service-role key. Keep the signing secret stable; changing it invalidates reviews that are still open. Configure each environment separately and rebuild or restart after changes.
 5. Test the deployed version with test accounts: add, edit, and delete a business; save, reload, clear, and cancel content edits; review, cancel, confirm, and retry a CSV import. Check that a second user can't access the first user's data. A deployment marked Ready still needs these checks.
 
+## Hosted authentication settings
+
+Before merging a hosted deployment, verify these settings in Supabase Auth:
+
+- Keep **Allow new users to sign up** off while the product is invite-only.
+- Keep email confirmation on.
+- Turn on secure password change, and require the current password if that option is available.
+- Email templates must use the default confirmation URL link (`{{ .ConfirmationURL }}`); token-hash links are not accepted.
+- Apply the new hardening migration before merging.
+
 See [content testing instructions](website-content/persistence.md#setup-and-verification) and [CSV prerequisites and retry guarantees](csv/confirmation.md). Hosted changes must follow the authorization rules in [AGENTS.md](../AGENTS.md); deployment is separate from local development.
 
 ## Production releases

@@ -26,4 +26,4 @@ export function getAuthRedirectUrl(path: string): string | null {
 }
 
 export const PASSWORD_RESET_MESSAGE =
-  "If an account exists for that email, you will receive a password reset link.";
+  "If an account exists for that email, you will receive a password reset link. Open it in the same browser where you requested it.";

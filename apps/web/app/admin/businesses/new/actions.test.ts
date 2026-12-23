@@ -88,4 +88,13 @@ describe("createBusinessAction", () => {
       city: "Phoenix",
     });
   });
+
+  it("returns a friendly form error when the business limit is reached", async () => {
+    vi.mocked(createSupabaseServerClient).mockResolvedValue({} as never);
+    vi.mocked(createBusinessForCurrentUser).mockResolvedValueOnce({ status: "limit-reached" });
+
+    const result = await createBusinessAction({}, buildFormData({ name: "Acme Roofing", industry: "roofing" }));
+
+    expect(result.formError).toMatch(/2,000 businesses/);
+  });
 });

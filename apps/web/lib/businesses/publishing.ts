@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const RESERVED_SUBDOMAINS = ["www", "admin", "app", "api", "mail", "preview"] as const;
+export const RESERVED_SUBDOMAINS = ["www", "admin", "app", "api", "mail", "preview", "login", "signin", "signup", "auth", "account", "accounts", "support", "help", "billing", "secure", "secure-login", "security", "weblix", "status"] as const;
 export const SUBDOMAIN_TAKEN = "This subdomain is already in use. Choose another one.";
 
 // Preserve names exactly as typed: no trimming, lowercasing or automatic renaming.

@@ -4,6 +4,12 @@ import { cookies } from "next/headers";
 import type { Database } from "@/lib/database.types";
 import { getSupabaseConfig } from "@/lib/supabase/env";
 
+function cookieOptions(options: Record<string, unknown> = {}) {
+  const configuredUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  const secure = process.env.NODE_ENV === "production" && configuredUrl?.startsWith("https://");
+  return { ...options, httpOnly: true, ...(secure ? { secure: true } : {}) };
+}
+
 export async function createSupabaseServerClient(): Promise<
   SupabaseClient<Database>
 > {
@@ -18,7 +24,7 @@ export async function createSupabaseServerClient(): Promise<
       setAll(cookiesToSet) {
         try {
           cookiesToSet.forEach(({ name, value, options }) => {
-            cookieStore.set(name, value, options);
+            cookieStore.set(name, value, cookieOptions(options));
           });
         } catch {
           // Route handlers or proxy handle cookie updates when setting is unavailable.
