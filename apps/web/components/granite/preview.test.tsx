@@ -52,3 +52,13 @@ describe("Granite contact wording", () => {
     expect(screen.getAllByText("Boise, ID").length).toBeGreaterThan(0);
   });
 });
+
+describe("Granite public contact form", () => {
+  it("renders the real contact form only for public sites", () => {
+    const { rerender } = render(<GranitePreview preview={preview} publicSite />);
+    expect(screen.getByRole("heading", { name: "Send us a message" })).toBeInTheDocument();
+
+    rerender(<GranitePreview preview={preview} publicSite={false} />);
+    expect(screen.queryByRole("heading", { name: "Send us a message" })).not.toBeInTheDocument();
+  });
+});
