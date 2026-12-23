@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCreateBusinessInput } from "@/lib/businesses/schema";
+import { createBusinessSchema, parseCreateBusinessInput } from "@/lib/businesses/schema";
 
 function buildFormData(fields: Record<string, string>) {
   const formData = new FormData();
@@ -53,5 +53,18 @@ describe("parseCreateBusinessInput", () => {
       expect(fields.email?.[0]).toMatch(/valid email/i);
       expect(fields.website?.[0]).toMatch(/valid url/i);
     }
+  });
+
+  it("normalizes bare domains for forms without loosening CSV validation", () => {
+    const bare = parseCreateBusinessInput(buildFormData({ name: "Maria's Roofing", industry: "roofing", website: "mariasroofing.com" }));
+    const http = parseCreateBusinessInput(buildFormData({ name: "Maria's Roofing", industry: "roofing", website: "http://mariasroofing.com" }));
+    expect(bare.success && bare.data.website).toBe("https://mariasroofing.com");
+    expect(http.success && http.data.website).toBe("http://mariasroofing.com");
+    expect(createBusinessSchema.safeParse({ name: "Maria's Roofing", industry: "roofing", website: "mariasroofing.com" }).success).toBe(false);
+  });
+
+  it.each(["marias roofing.com", "localhost", "javascript:alert(1)", "ftp://mariasroofing.com"])("rejects non-web website input %s", (website) => {
+    const result = parseCreateBusinessInput(buildFormData({ name: "Maria's Roofing", industry: "roofing", website }));
+    expect(result.success).toBe(false);
   });
 });

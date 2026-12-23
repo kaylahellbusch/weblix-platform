@@ -10,6 +10,30 @@ const optionalTrimmedText = z.preprocess((value) => {
   return trimmed.length > 0 ? trimmed : undefined;
 }, z.string().max(255).optional());
 
+const formWebsiteSchema = z.preprocess(
+  (value) => {
+    if (typeof value !== "string") return undefined;
+    const trimmed = value.trim();
+    if (!trimmed) return undefined;
+    if (/^https?:\/\//i.test(trimmed) || /^[a-z][a-z\d+.-]*:/i.test(trimmed) || /\s/.test(trimmed) || !trimmed.includes(".")) {
+      return trimmed;
+    }
+    return `https://${trimmed}`;
+  },
+  z
+    .string()
+    .url("Enter a valid URL, like example.com.")
+    .refine((value) => {
+      try {
+        const url = new URL(value);
+        return /^https?:$/.test(url.protocol) && url.hostname.includes(".");
+      } catch {
+        return false;
+      }
+    }, "Enter a valid URL, like example.com.")
+    .optional(),
+);
+
 export const createBusinessSchema = z.object({
   name: z
     .string()
@@ -53,6 +77,8 @@ export const createBusinessSchema = z.object({
 
 export type CreateBusinessInput = z.infer<typeof createBusinessSchema>;
 
+const createBusinessFormSchema = createBusinessSchema.extend({ website: formWebsiteSchema });
+
 export const CREATE_BUSINESS_FIELDS = [
   "name",
   "industry",
@@ -64,7 +90,7 @@ export const CREATE_BUSINESS_FIELDS = [
 ] as const;
 
 export function parseCreateBusinessInput(formData: FormData) {
-  return createBusinessSchema.safeParse({
+  return createBusinessFormSchema.safeParse({
     name: formData.get("name"),
     industry: formData.get("industry") ?? "roofing",
     phone: formData.get("phone"),
@@ -77,8 +103,9 @@ export function parseCreateBusinessInput(formData: FormData) {
 
 export const updateBusinessSchema = createBusinessSchema.and(publishingSchema);
 export type UpdateBusinessInput = z.infer<typeof updateBusinessSchema>;
+const updateBusinessFormSchema = createBusinessFormSchema.and(publishingSchema);
 export function parseUpdateBusinessInput(formData: FormData) {
-  return updateBusinessSchema.safeParse({
+  return updateBusinessFormSchema.safeParse({
     ...Object.fromEntries(CREATE_BUSINESS_FIELDS.map((field) => [field, formData.get(field)])),
     industry: formData.get("industry") ?? "roofing",
     subdomain: formData.get("subdomain") ?? "",

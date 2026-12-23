@@ -31,6 +31,16 @@ describe("shared create/edit business form", () => {
     expect(screen.getByLabelText("Industry")).toHaveAttribute("placeholder", expect.stringContaining("Roofing"));
   });
 
+  it("keeps the subdomain input from rewriting or capitalizing typed values", () => {
+    render(<BusinessForm action={vi.fn()} submitLabel="Save changes" cancelHref="/admin" title="Acme" publishing initialValues={{ name: "Acme", industry: "roofing" }} />);
+    const subdomain = screen.getByLabelText("Subdomain");
+    expect(subdomain).toHaveAttribute("aria-describedby", "subdomain-help");
+    expect(subdomain).toHaveAttribute("autocapitalize", "none");
+    expect(subdomain).toHaveAttribute("autocorrect", "off");
+    expect(subdomain).toHaveAttribute("spellcheck", "false");
+    expect(screen.getByText("3–40 lowercase letters, digits and single hyphens. No leading or trailing hyphen.")).toBeInTheDocument();
+  });
+
   it("preserves edits and associates errors after repeated validation failures", async () => {
     const action = vi.fn(async (_state: BusinessFormState, data: FormData): Promise<BusinessFormState> => ({
       values: { name: String(data.get("name")), industry: "roofing" },

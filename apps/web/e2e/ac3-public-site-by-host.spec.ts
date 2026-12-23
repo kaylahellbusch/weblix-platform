@@ -18,6 +18,7 @@ for (const width of [375, 1280]) {
         ? path.join(process.env.PLAYWRIGHT_SCREENSHOT_DIR, `public-site-${width}.png`)
         : info.outputPath(`public-site-${width}.png`), fullPage: true });
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Published headline ${fixture.slug}`);
+      await expect(page).toHaveTitle(fixture.name);
       await expect(page.getByText('Website preview · Read-only')).toHaveCount(0);
       await expect(page.getByText('Demo only — this form sends nothing.')).toHaveCount(0);
       await expect(page.getByRole('link', { name: 'hello@example.test' }).first()).toBeVisible();
