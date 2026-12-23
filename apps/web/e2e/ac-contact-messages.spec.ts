@@ -20,7 +20,7 @@ test('published site sends a contact message to the owner inbox', async ({ brows
     await visitor.getByLabel('Email', { exact: true }).fill('visitor@example.test');
     await visitor.getByLabel('Message', { exact: true }).fill('Please call about a roof estimate.');
     await visitor.getByRole('button', { name: 'Send message', exact: true }).click();
-    await expect(visitor.getByRole('status')).toHaveText('Thanks — your message was sent.');
+    await expect(visitor.getByRole('status')).toHaveText("Thanks — your message was sent. If it's urgent, please call or email us.");
 
     await fixture.page.goto(`${fixture.page.url().split('/admin/')[0]}${fixture.path}/messages`);
     await expect(fixture.page.getByText('Synthetic Visitor', { exact: true })).toBeVisible();
@@ -33,7 +33,7 @@ test('published site sends a contact message to the owner inbox', async ({ brows
   }
 });
 
-test('published site preserves a rate-limited message and directs the visitor to business contacts', async ({ browser }) => {
+test('published site accepts busy-period messages and directs the visitor to business contacts', async ({ browser }) => {
   const fixture = await publicFixture(browser);
   const visitor = await browser.newPage();
   try {
@@ -45,7 +45,7 @@ test('published site preserves a rate-limited message and directs the visitor to
       await visitor.getByLabel('Email', { exact: true }).fill(`visitor${index}@example.test`);
       await visitor.getByLabel('Message', { exact: true }).fill(`Synthetic message ${index}`);
       await visitor.getByRole('button', { name: 'Send message', exact: true }).click();
-      await expect(visitor.getByRole('status')).toHaveText('Thanks — your message was sent.');
+      await expect(visitor.getByRole('status')).toHaveText("Thanks — your message was sent. If it's urgent, please call or email us.");
       await visitor.reload();
     }
 
@@ -61,17 +61,10 @@ test('published site preserves a rate-limited message and directs the visitor to
     await visitor.getByLabel('Message', { exact: true }).fill(finalValues.message);
     await visitor.getByRole('button', { name: 'Send message', exact: true }).click();
 
-    await expect(visitor.locator('#contact').getByRole('alert')).toHaveText("We couldn't send your message. Please call (208) 555-0100 or email hello@example.test.");
-    await expect(visitor.getByRole('status')).toHaveCount(0);
-    for (const [label, value] of Object.entries(finalValues)) {
-      const field = label === 'message'
-        ? visitor.locator('#contact textarea[name="message"]')
-        : visitor.getByLabel(label[0].toUpperCase() + label.slice(1), { exact: true });
-      await expect(field).toHaveValue(value);
-    }
+    await expect(visitor.getByRole('status')).toHaveText("Thanks — your message was sent. If it's urgent, please call or email us.");
 
     await fixture.page.goto(`${fixture.page.url().split('/admin/')[0]}${fixture.path}/messages`);
-    await expect(fixture.page.getByRole('article')).toHaveCount(5);
+    await expect(fixture.page.getByRole('article')).toHaveCount(6);
   } finally {
     await visitor.close();
     await fixture.owner.close();

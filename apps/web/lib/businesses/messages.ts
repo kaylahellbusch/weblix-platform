@@ -4,10 +4,13 @@ import type { Database } from "@/lib/database.types";
 type AppSupabaseClient = SupabaseClient<Database>;
 export type ContactMessage = Database["public"]["Tables"]["contact_messages"]["Row"];
 
-export async function listMessagesForOwner(supabase: AppSupabaseClient, businessId: string): Promise<ContactMessage[]> {
-  const { data, error } = await supabase.from("contact_messages").select("*").eq("business_id", businessId).order("created_at", { ascending: false });
-  if (error) throw new Error("Unable to load messages.");
-  return data;
+export async function listMessagesForOwner(supabase: AppSupabaseClient, businessId: string): Promise<{ normal: ContactMessage[]; overflow: ContactMessage[] }> {
+  const [normalResult, overflowResult] = await Promise.all([
+    supabase.from("contact_messages").select("*").eq("business_id", businessId).eq("is_overflow", false).order("created_at", { ascending: false }),
+    supabase.from("contact_messages").select("*").eq("business_id", businessId).eq("is_overflow", true).order("created_at", { ascending: false }),
+  ]);
+  if (normalResult.error || overflowResult.error) throw new Error("Unable to load messages.");
+  return { normal: normalResult.data, overflow: overflowResult.data };
 }
 
 export async function countUnreadMessages(supabase: AppSupabaseClient, businessId: string): Promise<number> {
