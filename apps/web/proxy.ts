@@ -12,7 +12,7 @@ export async function proxy(request: NextRequest) {
     if (request.nextUrl.pathname !== "/") destination.searchParams.set("missing", "1");
     return NextResponse.rewrite(destination);
   }
-  if ((request.nextUrl.pathname === "/admin" || request.nextUrl.pathname.startsWith("/admin/")) || request.nextUrl.pathname === "/login") {
+  if ((request.nextUrl.pathname === "/admin" || request.nextUrl.pathname.startsWith("/admin/")) || ["/login", "/reset-password", "/update-password", "/signup", "/auth/confirm"].includes(request.nextUrl.pathname)) {
     return updateSession(request);
   }
   return NextResponse.next();
