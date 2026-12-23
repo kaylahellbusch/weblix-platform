@@ -82,8 +82,28 @@
   background: #f7f7f5;
 }
 
+.button.buttonPrimary {
+  cursor: pointer;
+  background: #3566d6;
+  color: white;
+}
+
+.button.buttonPrimary:hover {
+  background: #2854b7;
+}
+
+.secondaryLink {
+  background: white;
+  color: #202734;
+}
+
+.secondaryLink:hover {
+  background: #f7f7f5;
+}
+
 .link:focus-visible,
-.button:focus-visible {
+.button:focus-visible,
+.secondaryLink:focus-visible {
   outline: 3px solid #3566d6;
   outline-offset: 3px;
 }

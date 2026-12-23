@@ -12,7 +12,7 @@ export default function Error({ retry }: { error: Error & { digest?: string }; r
         <p className={styles.copy}>This page could not load. Please try again or return home.</p>
         <div className={styles.actions}>
           <button className={`${styles.button} ${styles.buttonPrimary}`} type="button" onClick={retry}>Try again</button>
-          <Link className={styles.link} href="/">Return home</Link>
+          <Link className={`${styles.link} ${styles.secondaryLink}`} href="/">Return home</Link>
         </div>
       </div>
     </main>
