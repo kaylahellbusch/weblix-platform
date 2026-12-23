@@ -47,9 +47,13 @@ export function WebsiteStatus({
             id={`${variant}-subdomain`}
             name="subdomain"
             defaultValue={submittedSubdomain}
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             aria-invalid={Boolean(state.fieldErrors?.subdomain)}
-            aria-describedby={state.fieldErrors?.subdomain ? `${variant}-subdomain-error` : undefined}
+            aria-describedby={`${variant}-subdomain-help${state.fieldErrors?.subdomain ? ` ${variant}-subdomain-error` : ""}`}
           />
+          <p id={`${variant}-subdomain-help`}>3–40 lowercase letters, digits and single hyphens. No leading or trailing hyphen.</p>
           {state.fieldErrors?.subdomain ? <p id={`${variant}-subdomain-error`} className="text-red-700">{state.fieldErrors.subdomain}</p> : null}
         </div>
       ) : subdomain ? <input type="hidden" name="subdomain" value={subdomain} readOnly /> : null}

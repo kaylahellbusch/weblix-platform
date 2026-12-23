@@ -137,7 +137,7 @@ export function BusinessForm({ action: submitAction, initialValues, submitLabel,
         <input
           id="website"
           name="website"
-          type="url"
+          type="text"
           defaultValue={state.values?.website ?? ""}
           aria-invalid={Boolean(state.fieldErrors?.website)}
           aria-describedby={state.fieldErrors?.website ? "website-error" : undefined}
@@ -198,6 +198,7 @@ export function BusinessForm({ action: submitAction, initialValues, submitLabel,
             <input
               id="subdomain" name="subdomain" type="text"
               defaultValue={state.values?.subdomain ?? ""}
+              autoCapitalize="none" autoCorrect="off" spellCheck={false}
               aria-invalid={Boolean(state.fieldErrors?.subdomain)}
               aria-describedby={`subdomain-help${state.fieldErrors?.subdomain ? " subdomain-error" : ""}`}
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 shadow-sm outline-none ring-blue-500 focus:border-blue-500 focus:ring"

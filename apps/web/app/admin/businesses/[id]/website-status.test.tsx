@@ -30,6 +30,16 @@ describe("WebsiteStatus preview bar", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Publishing failed.");
   });
 
+  it("describes and preserves the publish subdomain input", () => {
+    render(<WebsiteStatus {...props} subdomain={null} variant="card" />);
+    const subdomain = screen.getByLabelText("Subdomain");
+    expect(subdomain).toHaveAttribute("aria-describedby", "card-subdomain-help");
+    expect(subdomain).toHaveAttribute("autocapitalize", "none");
+    expect(subdomain).toHaveAttribute("autocorrect", "off");
+    expect(subdomain).toHaveAttribute("spellcheck", "false");
+    expect(screen.getByText("3–40 lowercase letters, digits and single hyphens. No leading or trailing hyphen.")).toBeInTheDocument();
+  });
+
   it.each(["bar", "card"] as const)("shows the unpublished warning and hides View site when no public URL exists (%s)", (variant) => {
     render(<WebsiteStatus {...props} published subdomain="example-roof" variant={variant} />);
 

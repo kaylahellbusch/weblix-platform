@@ -53,6 +53,22 @@ export const createBusinessSchema = z.object({
 
 export type CreateBusinessInput = z.infer<typeof createBusinessSchema>;
 
+// Forms also accept a bare domain. Every other rule stays with the shared website schema.
+const formWebsiteSchema = z.preprocess(
+  (value) => {
+    if (typeof value !== "string") return value;
+    const trimmed = value.trim();
+    const bare = trimmed.includes(".") && !trimmed.includes("@") && !/\s/.test(trimmed) && !/^[a-z][a-z\d+.-]*:/i.test(trimmed);
+    return bare ? `https://${trimmed}` : trimmed;
+  },
+  createBusinessSchema.shape.website.refine(
+    (value) => !value || /^https?:\/\//i.test(value),
+    "Enter a valid URL, like example.com.",
+  ),
+);
+
+const createBusinessFormSchema = createBusinessSchema.extend({ website: formWebsiteSchema });
+
 export const CREATE_BUSINESS_FIELDS = [
   "name",
   "industry",
@@ -64,7 +80,7 @@ export const CREATE_BUSINESS_FIELDS = [
 ] as const;
 
 export function parseCreateBusinessInput(formData: FormData) {
-  return createBusinessSchema.safeParse({
+  return createBusinessFormSchema.safeParse({
     name: formData.get("name"),
     industry: formData.get("industry") ?? "roofing",
     phone: formData.get("phone"),
@@ -77,8 +93,9 @@ export function parseCreateBusinessInput(formData: FormData) {
 
 export const updateBusinessSchema = createBusinessSchema.and(publishingSchema);
 export type UpdateBusinessInput = z.infer<typeof updateBusinessSchema>;
+const updateBusinessFormSchema = createBusinessFormSchema.and(publishingSchema);
 export function parseUpdateBusinessInput(formData: FormData) {
-  return updateBusinessSchema.safeParse({
+  return updateBusinessFormSchema.safeParse({
     ...Object.fromEntries(CREATE_BUSINESS_FIELDS.map((field) => [field, formData.get(field)])),
     industry: formData.get("industry") ?? "roofing",
     subdomain: formData.get("subdomain") ?? "",

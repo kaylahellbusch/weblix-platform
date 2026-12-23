@@ -16,6 +16,10 @@ for (const width of [375, 1280]) {
       ? path.join(process.env.PLAYWRIGHT_SCREENSHOT_DIR, `business-publishing-${width}.png`)
       : testInfo.outputPath(`business-publishing-${width}.png`), fullPage: true });
     const subdomain = page.getByLabel('Subdomain', { exact: true });
+    await expect(subdomain).toHaveAttribute('autocapitalize', 'none');
+    await expect(subdomain).toHaveAttribute('autocorrect', 'off');
+    await expect(subdomain).toHaveAttribute('spellcheck', 'false');
+    await expect(page.getByText('3–40 lowercase letters, digits and single hyphens. No leading or trailing hyphen.')).toBeVisible();
     const published = page.getByRole('switch', { name: 'Published', exact: true });
     await expect(subdomain).toHaveValue('');
     await expect(published).not.toBeChecked();
