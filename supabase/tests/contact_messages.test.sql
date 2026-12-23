@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(26);
+select plan(27);
 select ok((select relforcerowsecurity from pg_class where oid = 'public.contact_messages'::regclass), 'Contact messages force RLS');
 select ok(not has_table_privilege('anon', 'public.contact_messages', 'SELECT'), 'Anon has no table grant');
 select ok(not has_table_privilege('anon', 'public.contact_messages', 'INSERT'), 'Anon cannot insert directly');
@@ -30,7 +30,11 @@ select throws_ok($$select * from public.contact_messages$$, '42501', null, 'Anon
 select throws_ok($$insert into public.contact_messages(business_id, name, email, message) values ('73000000-0000-4000-8000-000000000011', 'Direct', 'direct@example.test', 'Nope')$$, '42501', null, 'Anon cannot insert contact messages');
 select is(public.submit_contact_message('unknown-contact', 'Visitor', '', 'visitor@example.test', 'Hello', ''), false, 'Unknown site reveals nothing');
 select is(public.submit_contact_message('contact-private', 'Visitor', '', 'visitor@example.test', 'Hello', ''), false, 'Unpublished site rejects submissions');
+set local timezone = 'Etc/GMT+12';
 select is(public.submit_contact_message('contact-a', '  Trimmed visitor  ', ' 555-0100 ', ' ', '  Hello from a visitor  ', ''), true, 'Published site accepts a valid submission');
+reset role;
+select ok((select abs(extract(epoch from (created_at - now()))) < 60 from public.contact_messages where business_id = '73000000-0000-4000-8000-000000000011' and name = 'Trimmed visitor'), 'Created timestamp stays within a minute of now in a non-UTC session');
+set local role anon;
 select is(public.submit_contact_message('contact-a', repeat('x', 121), '', 'long@example.test', 'Hello', ''), false, 'Name length is limited');
 select is(public.submit_contact_message('contact-a', 'Visitor', '', '', 'Hello', ''), false, 'A contact method is required');
 select is(public.submit_contact_message('contact-a', 'Bot', '', 'bot@example.test', 'Hello', 'filled'), true, 'Honeypot submissions look successful');
