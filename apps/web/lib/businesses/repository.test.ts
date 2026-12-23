@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  createBusinessForOwner,
   getBusinessByIdForOwner,
   listBusinessesByOwner,
 } from "@/lib/businesses/repository";
@@ -90,5 +91,29 @@ describe("listBusinessesByOwner", () => {
     await expect(listBusinessesByOwner(client, "owner-1")).rejects.toThrow(
       "Unable to load businesses.",
     );
+  });
+});
+
+describe("createBusinessForOwner", () => {
+  it("passes through the database limit error code for normal business creation", async () => {
+    const limitError = { code: "WBL01", message: "business limit reached" };
+    const single = vi.fn().mockResolvedValue({ data: null, error: limitError });
+    const select = vi.fn().mockReturnValue({ single });
+    const insert = vi.fn().mockReturnValue({ select });
+    const client = { from: vi.fn().mockReturnValue({ insert }) } as unknown as Parameters<typeof createBusinessForOwner>[0];
+
+    await expect(
+      createBusinessForOwner(client, "owner-1", { name: "Acme Roofing", industry: "roofing" }),
+    ).rejects.toBe(limitError);
+    expect(insert).toHaveBeenCalledWith({
+      owner_id: "owner-1",
+      name: "Acme Roofing",
+      industry: "roofing",
+      phone: null,
+      email: null,
+      website: null,
+      city: null,
+      state: null,
+    });
   });
 });
