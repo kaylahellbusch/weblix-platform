@@ -13,7 +13,7 @@ export default function DemoLayout({ children }: { children: ReactNode }) {
       <p className="field-help">Demo mode · Fictional data<br /><Link href="/login">Log in to your workspace</Link></p>
     </aside>
     <main id="workspace-content" className="workspace-content" tabIndex={-1}>
-      <div className="demo-notice"><strong>Demo mode</strong><p>Fictional businesses and read-only content examples. CSV stays in browser memory. Nothing is saved or imported. Reload or Reset demo restores the initial grid and clears your review. Navigating away clears the current page’s changes.</p><a href="/demo" className="secondary">Reset demo</a></div>
+      <div className="demo-notice"><strong>Demo mode</strong><p>Fictional businesses and read-only content examples. CSV stays in browser memory. Nothing is saved or imported. Reload restores the current page’s initial state. Reset demo returns to the business grid and clears your review. Navigating away clears the current page’s changes.</p><a href="/demo" className="secondary">Reset demo</a></div>
       {children}
     </main>
   </div>;

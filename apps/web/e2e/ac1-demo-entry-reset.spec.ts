@@ -5,7 +5,8 @@ test("AC1: signed-out entry, reload and reset restore synthetic state without st
   await page.getByRole("link", { name: "Try demo", exact: true }).first().click();
   await expect(page).toHaveURL(`${process.env.BASE_URL}/demo`);
   await expect(page.getByRole("heading", { name: "Your businesses" })).toBeVisible();
-  await expect(page.getByText("Reload or Reset demo restores", { exact: false })).toBeVisible();
+  await expect(page.getByText("Reload restores the current page’s initial state.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Reset demo returns to the business grid", { exact: false })).toBeVisible();
   const storage = await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage } }));
   await page.getByRole("button", { name: "Compact", exact: true }).click();
   await page.getByRole("searchbox").fill("No such business");
