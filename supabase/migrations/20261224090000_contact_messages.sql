@@ -6,7 +6,7 @@ create table public.contact_messages (
   email text,
   message text not null,
   is_read boolean not null default false,
-  created_at timestamptz not null default timezone('utc', now()),
+  created_at timestamptz not null default now(),
   constraint contact_messages_contact_method check (phone is not null or email is not null),
   constraint contact_messages_name_length check (char_length(name) between 1 and 120),
   constraint contact_messages_phone_length check (phone is null or char_length(phone) between 1 and 255),
@@ -89,7 +89,7 @@ begin
   -- Serialize submissions for one business so both limits hold under concurrency.
   perform pg_advisory_xact_lock(hashtextextended(target_business::text, 0));
   if (select count(*) from public.contact_messages
-      where business_id = target_business and created_at >= timezone('utc', now()) - interval '10 minutes') >= 5
+      where business_id = target_business and created_at >= now() - interval '10 minutes') >= 5
     or (select count(*) from public.contact_messages
       where business_id = target_business and not is_read) >= 200 then
     return false;
