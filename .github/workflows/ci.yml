@@ -6,6 +6,13 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   checks:
     runs-on: ubuntu-latest
@@ -37,3 +44,113 @@ jobs:
 
       - name: Run production build
         run: npm run build
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1
+        with:
+          version: 2.31.8
+
+      - name: Start throwaway local Supabase
+        run: python3 scripts/local-db.py start
+
+      - name: Run owner isolation check
+        run: python3 scripts/local-db.py check
+
+      - name: Run SQL tests
+        run: |
+          if ! python3 scripts/local-db.py test; then
+            grep -E '^[[:space:]]*(not ok|#)|Failed|Files=|Result:|ERROR|\.sql' .supabase-local/last-error.log || true
+            exit 1
+          fi
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1
+        with:
+          version: 2.31.8
+
+      - name: Start throwaway local Supabase
+        run: python3 scripts/local-db.py start
+
+      - name: Install dependencies
+        working-directory: apps/web
+        run: npm ci
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('apps/web/package-lock.json') }}
+
+      - name: Install Chromium
+        working-directory: apps/web
+        # The runner image already has Chromium's system libraries; --with-deps
+        # pulls them from apt mirrors again and can stall there.
+        timeout-minutes: 5
+        run: npx playwright install chromium
+
+      - name: Build and start the app
+        working-directory: apps/web
+        run: |
+          printf 'ROOT_DOMAIN=localhost\nCSV_REVIEW_SECRET=%s\n' "$(openssl rand -hex 32)" >> .env.local
+          npm run build
+          npm run start > "$RUNNER_TEMP/app.log" 2>&1 &
+          curl --retry 30 --retry-delay 1 --retry-connrefused -fsS -o /dev/null http://localhost:3000/login
+
+      - name: Sign in the two synthetic owners
+        working-directory: apps/web
+        run: |
+          set -a; . ./.env.local; set +a
+          node <<'JS'
+          const { chromium } = require('@playwright/test');
+          (async () => {
+            const browser = await chromium.launch();
+            for (const [name, email] of [['one', process.env.TEST_USER_ONE_EMAIL], ['two', process.env.TEST_USER_TWO_EMAIL]]) {
+              const context = await browser.newContext();
+              const page = await context.newPage();
+              await page.goto('http://localhost:3000/login');
+              await page.locator('#email').fill(email);
+              await page.locator('#password').fill(process.env.TEST_USER_PASSWORD);
+              await page.getByRole('button', { name: 'Sign in' }).click();
+              await page.waitForURL((url) => !url.pathname.startsWith('/login'));
+              await context.storageState({ path: `${process.env.RUNNER_TEMP}/owner-${name}.json` });
+              await context.close();
+            }
+            await browser.close();
+          })().catch((error) => { console.error(error); process.exit(1); });
+          JS
+
+      - name: Run browser tests
+        working-directory: apps/web
+        env:
+          BASE_URL: http://localhost:3000
+          WEBLIX_STORAGE_STATE: ${{ runner.temp }}/owner-one.json
+          WEBLIX_OTHER_STORAGE_STATE: ${{ runner.temp }}/owner-two.json
+        run: npx playwright test e2e --workers=1 --retries=0 --reporter=list
