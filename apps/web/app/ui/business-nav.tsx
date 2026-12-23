@@ -26,11 +26,13 @@ export function BusinessNav({ id, name, basePath = "/admin", showSettings = true
   }, []);
   const content = pathname.endsWith("/content");
   const settings = pathname.endsWith("/settings");
+  const messages = pathname.endsWith("/messages");
   // Details also covers the edit page.
-  const current = content ? "Content" : settings ? "Settings" : "Details";
+  const current = content ? "Content" : settings ? "Settings" : messages ? "Messages" : "Details";
   const links = <nav className="workspace-nav" aria-label="Business pages">
     <Link href={`${basePath}/businesses/${id}`} aria-current={current === "Details" ? "page" : undefined}><Icon name="details" />Details</Link>
     <Link href={`${basePath}/businesses/${id}/content`} aria-current={content ? "page" : undefined}><Icon name="content" />Content</Link>
+    {showSettings && <Link href={`${basePath}/businesses/${id}/messages`} aria-current={messages ? "page" : undefined}>Messages</Link>}
     {showSettings && <Link href={`${basePath}/businesses/${id}/settings`} aria-current={settings ? "page" : undefined}><Icon name="settings" />Settings</Link>}
   </nav>;
   return <>

@@ -3,6 +3,8 @@ import { Inter } from "next/font/google";
 import Image from "next/image";
 import type { WebsitePreview } from "@/lib/website-content/preview";
 import styles from "./preview.module.css";
+import { ContactForm } from "./contact-form";
+import { submitContactAction } from "@/app/public-site/contact-action";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -51,7 +53,9 @@ export function GranitePreview({ preview, publicSite = false }: { preview: Websi
           {introduction && <p className={styles.introduction}>{introduction}</p>}
           <Contact preview={preview} />
         </div>
-        {!publicSite && <div className={styles.demo}>
+        {publicSite ? <div className={styles.demo}>
+          <ContactForm action={submitContactAction} />
+        </div> : <div className={styles.demo}>
           <p>Demo only — this form sends nothing.</p>
           <fieldset disabled aria-label="Demo contact form">
             <label>Name<input placeholder="Your Name" /></label>

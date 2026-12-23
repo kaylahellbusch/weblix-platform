@@ -6,6 +6,8 @@ import { requireAuthenticatedUser } from "@/lib/auth/user";
 import { getOwnedBusiness } from "@/lib/businesses/owned";
 import { publicWebsiteAddress, publicWebsiteUrl } from "@/lib/website-content/host";
 import { WebsiteStatus } from "./website-status";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { countUnreadMessages } from "@/lib/businesses/messages";
 
 export default async function BusinessDetailPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAuthenticatedUser();
@@ -15,6 +17,7 @@ export default async function BusinessDetailPage({ params }: { params: Promise<{
   if (!business) notFound();
   const publicUrl = publicWebsiteUrl(business.subdomain, process.env.ROOT_DOMAIN, (await headers()).get("host"));
   const address = publicWebsiteAddress(business.subdomain, publicUrl);
+  const unreadMessages = await countUnreadMessages(await createSupabaseServerClient(), id);
 
   const fields = [
     ["Business name", business.name],
@@ -44,6 +47,11 @@ export default async function BusinessDetailPage({ params }: { params: Promise<{
         contentHref={`/admin/businesses/${id}/content`}
         variant="card"
       />
+      <div className="mb-6 rounded-xl border border-slate-200 bg-white p-5">
+        <h2 className="font-semibold">Messages</h2>
+        <p className="mt-1 text-sm text-slate-600">Messages only appear here. We do not send email or text notifications.</p>
+        <Link className="mt-3 inline-block underline" href={`/admin/businesses/${id}/messages`}>{unreadMessages} unread {unreadMessages === 1 ? "message" : "messages"}</Link>
+      </div>
       <div className="rounded-xl border border-slate-200 bg-white p-6">
         <dl className="grid gap-4 sm:grid-cols-2">
           {fields.map(([label, value]) => (
