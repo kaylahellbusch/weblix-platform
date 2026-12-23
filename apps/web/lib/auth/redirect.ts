@@ -5,7 +5,11 @@ export function getAppOrigin(): string | null {
   if (configured) {
     try {
       const url = new URL(configured);
-      if (url.protocol === "http:" || url.protocol === "https:") {
+      const localHost = new Set(["localhost", "127.0.0.1", "[::1]"]).has(url.hostname);
+      const allowedProtocol =
+        url.protocol === "https:" ||
+        (url.protocol === "http:" && (process.env.NODE_ENV !== "production" || localHost));
+      if (allowedProtocol) {
         return url.origin;
       }
     } catch {

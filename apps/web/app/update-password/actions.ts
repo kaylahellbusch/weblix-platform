@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { hasRecentRecoveryClaims, RECOVERY_REQUIRED_MESSAGE } from "@/lib/auth/recovery";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type UpdatePasswordState = { error?: string };
@@ -15,9 +16,14 @@ export async function updatePasswordAction(
   if (password !== confirmation) return { error: "Passwords do not match." };
 
   const supabase = await createSupabaseServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Your reset link is expired or already used. Request a new link." };
+  const { data } = await supabase.auth.getClaims();
+  if (!hasRecentRecoveryClaims(data?.claims)) return { error: RECOVERY_REQUIRED_MESSAGE };
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: "Unable to update your password. Please request a new link." };
+  try {
+    await supabase.auth.signOut({ scope: "others" });
+  } catch {
+    // Password changes remain successful if revoking other sessions fails.
+  }
   redirect("/admin");
 }

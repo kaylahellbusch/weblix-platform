@@ -5,9 +5,14 @@ import { getAppOrigin } from "@/lib/auth/redirect";
 const allowedNext = new Set(["/update-password", "/admin"]);
 const failurePath = "/reset-password?error=expired";
 
-function redirectFor(request: NextRequest, path: string) {
+function redirectFor(path: string) {
   const origin = getAppOrigin();
-  return NextResponse.redirect(new URL(path, origin ?? request.url));
+  const response = origin
+    ? NextResponse.redirect(new URL(path, origin))
+    : new NextResponse(null, { status: 307, headers: { Location: path } });
+  response.headers.set("Cache-Control", "no-store");
+  response.headers.set("Referrer-Policy", "no-referrer");
+  return response;
 }
 
 export async function GET(request: NextRequest) {
@@ -25,7 +30,7 @@ export async function GET(request: NextRequest) {
       : { error: new Error("Missing confirmation token") };
 
   if (result.error) {
-    return redirectFor(request, next === "/update-password" ? failurePath : "/login?notice=confirm");
+    return redirectFor(next === "/update-password" ? failurePath : "/login?notice=confirm");
   }
-  return redirectFor(request, next);
+  return redirectFor(next);
 }
