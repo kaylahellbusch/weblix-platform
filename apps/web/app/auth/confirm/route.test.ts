@@ -31,6 +31,39 @@ describe("auth confirmation route", () => {
     vi.unstubAllEnvs();
   });
 
+  it.each(["https://evil.example", "//evil.example"])(
+    "defaults an untrusted next value to /admin after a successful exchange: %s",
+    async (next) => {
+      vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://app.example.com");
+      exchange.mockResolvedValue({ error: null });
+      createClient.mockResolvedValue({ auth: { exchangeCodeForSession: exchange } });
+      const response = await GET(new NextRequest(`http://request.test/auth/confirm?code=good&next=${encodeURIComponent(next)}`));
+      expect(response.headers.get("location")).toBe("https://app.example.com/admin");
+      vi.unstubAllEnvs();
+    },
+  );
+
+  it("honors an allowed non-default next value after a successful exchange", async () => {
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://app.example.com");
+    exchange.mockResolvedValue({ error: null });
+    createClient.mockResolvedValue({ auth: { exchangeCodeForSession: exchange } });
+    const response = await GET(new NextRequest("http://request.test/auth/confirm?code=good&next=/update-password"));
+    expect(response.headers.get("location")).toBe("https://app.example.com/update-password");
+    vi.unstubAllEnvs();
+  });
+
+  it.each(["https://evil.example", "//evil.example"])(
+    "uses the default failure redirect for an untrusted next value: %s",
+    async (next) => {
+      vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://app.example.com");
+      exchange.mockResolvedValue({ error: new Error("expired") });
+      createClient.mockResolvedValue({ auth: { exchangeCodeForSession: exchange } });
+      const response = await GET(new NextRequest(`http://request.test/auth/confirm?code=bad&next=${encodeURIComponent(next)}`));
+      expect(response.headers.get("location")).toBe("https://app.example.com/login?notice=confirm");
+      vi.unstubAllEnvs();
+    },
+  );
+
   it("uses a relative redirect instead of the request host without an app origin", async () => {
     delete process.env.NEXT_PUBLIC_APP_URL;
     vi.stubEnv("NODE_ENV", "production");
