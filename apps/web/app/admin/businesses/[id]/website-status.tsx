@@ -78,7 +78,7 @@ export function WebsiteStatus({
 
   if (variant === "bar") {
     return (
-      <div className="preview-status-bar" aria-label="Website preview controls">
+      <section className="preview-status-bar" aria-label="Website preview controls">
         <div className="preview-status-copy">
           <Link href={contentHref} className="secondary">Back to editing</Link>
           <span><strong>{status}</strong> · {address}</span>
@@ -91,7 +91,7 @@ export function WebsiteStatus({
           {published && publicUrl ? <a href={publicUrl} target="_blank" rel="noreferrer" className="secondary">View site</a> : null}
           {published ? unpublishForm : null}
         </div>
-      </div>
+      </section>
     );
   }
 
