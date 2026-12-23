@@ -20,7 +20,7 @@ Built with **Next.js, React, TypeScript, and Supabase/PostgreSQL**.
 - **[Read-only website preview](https://github.com/kaylahellbusch/weblix-platform/pull/69):** open **Preview website** from business details to see saved facts and content in the Granite roofing design. Empty sections are omitted, and the private preview's demo contact form sends nothing.
 - **CSV review and import:** inspect valid rows, errors, and duplicates before confirming. The import saves valid unique rows together, with a way to retry if the response is lost.
 - **Account separation:** each signed-in account manages its own businesses and content, with access checks in both the app and database. Public sites use a separate cookie-free anonymous client that calls a narrow security definer function.
-- **Authentication:** existing accounts can sign in, reset a password, and update it after a valid recovery link. A signup page exists but is off in the app unless `SIGNUP_ENABLED` is exactly `"true"`; disable signups in Supabase Auth too. Open a reset link in the same browser that requested it.
+- **Authentication:** existing accounts can sign in, reset a password, and update it after a valid recovery link. A signup page exists but is off in the app unless `SIGNUP_ENABLED` is exactly `"true"`; disable signups in Supabase Auth too. With Supabase's default email templates, open a reset link in the browser that requested it.
 
 ### Authenticated business workflow
 
