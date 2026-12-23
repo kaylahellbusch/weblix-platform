@@ -72,5 +72,4 @@ describe("parseCreateBusinessInput", () => {
       expect(fields.website?.[0]).toMatch(/valid url/i);
     }
   });
-
 });
