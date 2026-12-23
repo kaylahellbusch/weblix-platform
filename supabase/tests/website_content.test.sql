@@ -1,7 +1,7 @@
 -- Run only against a disposable local Supabase database. All fixtures roll back.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(29);
+select plan(32);
 insert into auth.users (id) values
   ('22000000-0000-4000-8000-000000000001'),
   ('22000000-0000-4000-8000-000000000002');
@@ -17,7 +17,10 @@ select is((select content->'services'->0->>'title' from public.website_content),
 select lives_ok($$insert into public.website_content values ('22000000-0000-4000-8000-000000000011', '{"headline":"Updated"}') on conflict (business_id) do update set content = excluded.content$$, 'Repeated save replaces the document');
 select is((select count(*)::int from public.website_content), 1, 'One content record per business');
 select is((select content from public.website_content), '{"headline":"Updated"}'::jsonb, 'Whole-document replacement clears old lists');
+select lives_ok($$update public.website_content set content = '{"brandColor":"plum"}'$$, 'Named brand color persists');
+select is((select content->>'brandColor' from public.website_content), 'plum', 'Brand color is stored in website content');
 select throws_ok($$update public.website_content set content = '{"theme":"unknown"}'$$, '23514', null, 'Unknown fields rejected');
+select throws_ok($$update public.website_content set content = '{"brandColor":"#1e4f32"}'$$, '23514', null, 'CSS brand colors rejected');
 select throws_ok($$update public.website_content set content = '{"services":[{"title":"X","description":"Y","price":1}]}'$$, '23514', null, 'Unknown service fields rejected');
 select throws_ok($$update public.website_content set content = jsonb_build_object('headline', repeat('x',161))$$, '23514', null, 'Oversized headline rejected');
 select throws_ok($$update public.website_content set content = jsonb_build_object('headline', repeat('😀',81))$$, '23514', null, 'UTF-16 headline bound matches contract');
@@ -34,7 +37,7 @@ select throws_ok($$insert into public.website_content values ('22000000-0000-400
 with updated as (update public.website_content set content = '{}' returning business_id) select is((select count(*)::int from updated), 0, 'Other owner cannot update');
 with deleted as (delete from public.website_content returning business_id) select is((select count(*)::int from deleted), 0, 'Other owner cannot delete');
 select set_config('request.jwt.claim.sub', '22000000-0000-4000-8000-000000000001', true);
-select is((select content from public.website_content), '{"headline":"Updated"}'::jsonb, 'Denied mutations leave owner content unchanged');
+select is((select content from public.website_content), '{"brandColor":"plum"}'::jsonb, 'Denied mutations leave owner content unchanged');
 select lives_ok($$update public.website_content set content = '{}'$$, 'Owner can clear every optional section');
 select lives_ok($$delete from public.website_content$$, 'Owner can delete content');
 insert into public.website_content values ('22000000-0000-4000-8000-000000000011', '{}');

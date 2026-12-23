@@ -5,6 +5,8 @@ import type { WebsitePreview } from "@/lib/website-content/preview";
 import styles from "./preview.module.css";
 import { ContactForm } from "./contact-form";
 import { submitContactAction } from "@/app/public-site/contact-action";
+import { brandColorValue } from "@/lib/website-content/brand-colors";
+import type { CSSProperties } from "react";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -28,7 +30,7 @@ function Contact({ preview }: { preview: WebsitePreview }) {
 export function GranitePreview({ preview, publicSite = false }: { preview: WebsitePreview; publicSite?: boolean }) {
   const { business, headline, introduction, services, serviceAreas, actions } = preview;
   const nav = <>{services && <a href="#services">Services</a>}{serviceAreas && <a href="#locations">Areas We Serve</a>}<a href="#contact">Contact</a></>;
-  return <article className={`granite-preview ${styles.preview} ${inter.className}`} aria-label={publicSite ? "Business website" : "Website preview"}>
+  return <article className={`granite-preview ${styles.preview} ${inter.className}`} style={{ "--brand-color": brandColorValue(preview.brandColor) } as CSSProperties} aria-label={publicSite ? "Business website" : "Website preview"}>
     {!publicSite && <div className={styles.notice}>Website preview · Read-only</div>}
     <header className={styles.header}>
       {actions.phone && <div className={styles.mobilePhone}><Phone size={18} aria-hidden="true" /> Call Now: <a href={actions.phone}>{business.phone}</a></div>}
@@ -48,7 +50,7 @@ export function GranitePreview({ preview, publicSite = false }: { preview: Websi
       </div></div>
     </section>
     <section className={styles.contactSection} id="contact" aria-labelledby="contact-title">
-      <div className={`${styles.container} ${styles.contactGrid} ${publicSite ? styles.publicContactGrid : ""}`}>
+      <div className={`${styles.container} ${styles.contactGrid}`}>
         <div><h2 id="contact-title">{introduction ? `About ${business.name}` : "Contact Us"}</h2>
           {introduction && <p className={styles.introduction}>{introduction}</p>}
           <Contact preview={preview} />

@@ -79,6 +79,13 @@ describe("website content editor", () => {
     expect(screen.getByRole("button", { name: "Save changes" })).toBeEnabled();
     expect(action).not.toHaveBeenCalled();
   });
+  it("keeps the selected brand color when applying a starter draft", () => {
+    const action = vi.fn();
+    const { container } = render(<ContentForm business={roofingBusiness} initialContent={{ brandColor: "plum", services: [], serviceAreas: [] }} action={action} cancelHref="/admin" />);
+    fireEvent.click(screen.getByRole("button", { name: "Start with a draft" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm draft" }));
+    expect((container.querySelector('[name="content"]') as HTMLInputElement).value).toContain('"brandColor":"plum"');
+  });
   it("asks before replacing existing text and leaves it unchanged when declined", () => {
     const action = vi.fn();
     render(<ContentForm business={roofingBusiness} initialContent={initialContent} action={action} cancelHref="/admin" />);

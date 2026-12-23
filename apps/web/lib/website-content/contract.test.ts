@@ -2,12 +2,18 @@ import { expect, it } from "vitest";
 import { websiteContentSchema as schema } from "./schema";
 import { toWebsitePreview } from "./preview";
 import { exampleBusiness, businessWithoutContacts, populatedContent } from "./fixtures";
+import { BRAND_COLORS } from "./brand-colors";
 
 it("normalizes blank text and defaults arrays", () => {
   expect(schema.parse({ headline: " ", introduction: "\n" })).toEqual({ headline: undefined, introduction: undefined, services: [], serviceAreas: [] });
   expect(schema.parse({})).toEqual({ services: [], serviceAreas: [] });
   expect(schema.parse({ headline: " Roofs " }).headline).toBe("Roofs");
   expect(schema.parse({ headline: "<b>Roof</b>" }).headline).toBe("<b>Roof</b>");
+});
+it("accepts only named brand colors", () => {
+  expect(BRAND_COLORS.map(color => schema.parse({ brandColor: color.name }).brandColor)).toEqual(BRAND_COLORS.map(color => color.name));
+  expect(schema.safeParse({ brandColor: "#1e4f32" }).success).toBe(false);
+  expect(schema.safeParse({ brandColor: "unknown" }).success).toBe(false);
 });
 it.each([
   null, [], { headline: null }, { headline: 3 }, { introduction: false },

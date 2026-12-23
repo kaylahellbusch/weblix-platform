@@ -36,6 +36,11 @@ describe("Granite contact wording", () => {
     expect(screen.queryByText(/Not published/)).not.toBeInTheDocument();
   });
 
+  it.each([false, true])("applies a saved brand color to the CSS variable on %s site", (publicSite) => {
+    render(<GranitePreview preview={{ ...preview, brandColor: "plum" }} publicSite={publicSite} />);
+    expect(screen.getByRole("article")).toHaveStyle({ "--brand-color": "#6b21a8" });
+  });
+
   it("keeps public call, email, and location contact information", () => {
     render(<GranitePreview publicSite preview={{
       ...preview,

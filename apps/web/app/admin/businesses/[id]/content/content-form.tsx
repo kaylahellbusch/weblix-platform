@@ -6,6 +6,7 @@ import { useActionState, useEffect, useRef, useState, type SetStateAction } from
 import type { WebsiteContent } from "@/lib/website-content/schema";
 import type { ContentFormState } from "@/lib/website-content/form-state";
 import { createStarterDraft, isRoofingIndustry, roofingStarterServices, type StarterDraftBusiness } from "@/lib/website-content/starter-draft";
+import { BRAND_COLORS } from "@/lib/website-content/brand-colors";
 
 type Props = {
   business?: StarterDraftBusiness;
@@ -82,6 +83,7 @@ export function ContentForm({ business, businessName, initialContent, action: su
     const draft = createStarterDraft(draftBusiness, chosen);
     return {
       ...draft,
+      ...(values.brandColor ? { brandColor: values.brandColor } : {}),
       services: draft.services.length ? draft.services : values.services,
       serviceAreas: draft.serviceAreas.length ? draft.serviceAreas : values.serviceAreas,
     };
@@ -157,8 +159,20 @@ export function ContentForm({ business, businessName, initialContent, action: su
         {error("headline")}
         </div>
       </section>
+      <section className="editor-panel" id="brand-color-section" aria-labelledby="brand-color-title">
+        <div className="panel-heading"><span className="section-number" aria-hidden="true">2</span><div><h2 id="brand-color-title">Brand color</h2><p>Choose the accent color for your customer-facing website.</p></div></div>
+        <fieldset className="brand-color-options" aria-describedby="brand-color-help">
+          <legend className="sr-only">Brand color</legend>
+          <p id="brand-color-help" className="field-help">Evergreen is used when no color has been saved.</p>
+          {BRAND_COLORS.map(color => <label key={color.name} className="brand-color-option">
+            <input type="radio" name="brand-color" value={color.name} checked={(values.brandColor ?? "evergreen") === color.name} onChange={() => setValues({ ...values, brandColor: color.name })} />
+            <span className="brand-color-swatch" style={{ backgroundColor: color.value }} aria-hidden="true" />
+            <span>{color.label}</span>
+          </label>)}
+        </fieldset>
+      </section>
       <details className="editor-panel introduction-panel" id="introduction-section" open={introductionOpen || Boolean(errorFor("introduction"))} onToggle={event => setIntroductionOpen(event.currentTarget.open)}>
-        <summary className="panel-heading"><span className="section-number" aria-hidden="true">2</span><div><span className="panel-title">Introduction</span><span className="panel-description">Add a short introduction about your business.</span></div></summary>
+        <summary className="panel-heading"><span className="section-number" aria-hidden="true">3</span><div><span className="panel-title">Introduction</span><span className="panel-description">Add a short introduction about your business.</span></div></summary>
         <div className="panel-fields">
         <label htmlFor="introduction">Introduction (up to 2,000 characters)</label>
         <textarea id="introduction" rows={3} className={inputClass} value={values.introduction ?? ""} {...accessibility("introduction")}
@@ -167,7 +181,7 @@ export function ContentForm({ business, businessName, initialContent, action: su
         </div>
       </details>
       <section id="services-section" aria-labelledby="services-label" className="editor-panel space-y-3">
-        <div className="panel-heading"><span className="section-number" aria-hidden="true">3</span><div><h2 id="services-label">Services (up to 20)</h2><p>Describe the services your business offers.</p></div></div>
+        <div className="panel-heading"><span className="section-number" aria-hidden="true">4</span><div><h2 id="services-label">Services (up to 20)</h2><p>Describe the services your business offers.</p></div></div>
         {error("services")}
         {values.services.length === 0 && <p>No services added.</p>}
         {values.services.map((service, index) => <fieldset key={index} className="space-y-2 rounded border p-3">
@@ -190,7 +204,7 @@ export function ContentForm({ business, businessName, initialContent, action: su
           onClick={() => setValues({ ...values, services: [...values.services, { title: "", description: "" }] })}>Add service</button>
       </section>
       <section id="areas-section" aria-labelledby="areas-label" className="editor-panel space-y-3">
-        <div className="panel-heading"><span className="section-number" aria-hidden="true">4</span><div><h2 id="areas-label">Service areas (up to 50)</h2><p>List the places your business serves.</p></div></div>
+        <div className="panel-heading"><span className="section-number" aria-hidden="true">5</span><div><h2 id="areas-label">Service areas (up to 50)</h2><p>List the places your business serves.</p></div></div>
         {error("serviceAreas")}
         {values.serviceAreas.length === 0 && <p>No service areas added.</p>}
         {values.serviceAreas.map((area, index) => <div key={index} className="space-y-2 rounded border p-3">

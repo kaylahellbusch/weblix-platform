@@ -867,6 +867,43 @@ body {
   gap: 8px 16px;
   margin-top: 12px;
 }
+.brand-color-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 12px;
+  border: 0;
+  padding: 0;
+}
+.brand-color-options .field-help {
+  grid-column: 1 / -1;
+}
+.workspace .brand-color-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid #d8dce2;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.brand-color-option:has(input:checked) {
+  border-color: #202734;
+  box-shadow: 0 0 0 2px #202734;
+}
+.brand-color-option input {
+  min-height: auto;
+  accent-color: #202734;
+}
+.brand-color-swatch {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 999px;
+  border: 1px solid #d8dce2;
+}
 .workspace .starter-service-option {
   display: flex;
   align-items: center;
