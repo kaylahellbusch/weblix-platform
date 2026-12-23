@@ -10,30 +10,6 @@ const optionalTrimmedText = z.preprocess((value) => {
   return trimmed.length > 0 ? trimmed : undefined;
 }, z.string().max(255).optional());
 
-const formWebsiteSchema = z.preprocess(
-  (value) => {
-    if (typeof value !== "string") return undefined;
-    const trimmed = value.trim();
-    if (!trimmed) return undefined;
-    if (/^https?:\/\//i.test(trimmed) || /^[a-z][a-z\d+.-]*:/i.test(trimmed) || /\s/.test(trimmed) || !trimmed.includes(".")) {
-      return trimmed;
-    }
-    return `https://${trimmed}`;
-  },
-  z
-    .string()
-    .url("Enter a valid URL, like example.com.")
-    .refine((value) => {
-      try {
-        const url = new URL(value);
-        return /^https?:$/.test(url.protocol) && url.hostname.includes(".");
-      } catch {
-        return false;
-      }
-    }, "Enter a valid URL, like example.com.")
-    .optional(),
-);
-
 export const createBusinessSchema = z.object({
   name: z
     .string()
@@ -76,6 +52,20 @@ export const createBusinessSchema = z.object({
 });
 
 export type CreateBusinessInput = z.infer<typeof createBusinessSchema>;
+
+// Forms also accept a bare domain. Every other rule stays with the shared website schema.
+const formWebsiteSchema = z.preprocess(
+  (value) => {
+    if (typeof value !== "string") return value;
+    const trimmed = value.trim();
+    const bare = trimmed.includes(".") && !/\s/.test(trimmed) && !/^[a-z][a-z\d+.-]*:/i.test(trimmed);
+    return bare ? `https://${trimmed}` : trimmed;
+  },
+  createBusinessSchema.shape.website.refine(
+    (value) => !value || /^https?:\/\//i.test(value),
+    "Enter a valid URL, like example.com.",
+  ),
+);
 
 const createBusinessFormSchema = createBusinessSchema.extend({ website: formWebsiteSchema });
 
