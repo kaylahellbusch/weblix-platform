@@ -111,7 +111,10 @@ jobs:
 
       - name: Install Chromium
         working-directory: apps/web
-        run: npx playwright install --with-deps chromium
+        # The runner image already has Chromium's system libraries; --with-deps
+        # pulls them from apt mirrors again and can stall there.
+        timeout-minutes: 5
+        run: npx playwright install chromium
 
       - name: Build and start the app
         working-directory: apps/web
