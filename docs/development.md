@@ -73,6 +73,7 @@ After [local setup](#local-development), open `/login` and sign in with a test a
 1. Open `/admin` and choose **Add business**. Try an example like *Cedar Demo Roofing*. Save it; the **Content** editor opens for the new business. Return to its details and refresh to see that the information is still there.
 2. On the **Details** tab, choose **Edit details** to change contact or location details. Save your changes, or Cancel to leave the saved record as it was.
 3. Open the **Content** tab. Add a headline, introduction, services, and service areas. Save, reload, and try changing the list order. Return to business details and open **Preview website** to see the saved roofing site privately. **Publish** is available on Details and in the preview; the **Subdomain** and **Published** controls remain on the **Details** edit page.
+   A published site's visitor contact form stores messages in that business's **Messages** page. Messages only appear there; no email or text notification is sent. The private preview keeps its disabled demo form.
 4. Return to `/admin`, choose **Add business**, then the **Import from CSV** tab. Download the sample or try this file:
 
    ```csv
