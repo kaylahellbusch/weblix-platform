@@ -19,8 +19,8 @@ Built with **Next.js, React, TypeScript, and Supabase/PostgreSQL**.
 - **Website content editing:** save a headline, introduction, ordered services, and service areas. Validation keeps failed edits in the form so you can correct them.
 - **[Read-only website preview](https://github.com/kaylahellbusch/weblix-platform/pull/69):** open **Preview website** from business details to see saved facts and content in the Granite roofing design. Empty sections are omitted, and the private preview's demo contact form sends nothing.
 - **CSV review and import:** inspect valid rows, errors, and duplicates before confirming. The import saves valid unique rows together, with a way to retry if the response is lost.
-- **Account separation:** each signed-in account manages its own businesses and content, with access checks in both the app and database.
-- **Authentication:** existing accounts can sign in, reset a password, and update it after a valid recovery link. A signup page exists but is off unless `SIGNUP_ENABLED` is exactly `"true"`.
+- **Account separation:** each signed-in account manages its own businesses and content, with access checks in both the app and database. Public sites use a separate cookie-free anonymous client that calls a narrow security definer function.
+- **Authentication:** existing accounts can sign in, reset a password, and update it after a valid recovery link. A signup page exists but is off in the app unless `SIGNUP_ENABLED` is exactly `"true"`; disable signups in Supabase Auth too. Open a reset link in the same browser that requested it.
 
 ### Authenticated business workflow
 
@@ -28,11 +28,15 @@ Sign in at `/login`, add an example business from `/admin`, then open its **Cont
 
 For a concrete example, upload a file with one valid row, a copy of that row, and a row with an invalid email. Review shows **1 valid, 1 duplicate, and 1 invalid**. Cancel saves nothing; confirming saves one business. The [full walkthrough](docs/development.md#authenticated-business-workflow) includes the file and expected results.
 
-Explore the account-free [demo](https://weblix-platform.vercel.app/demo): fictional businesses, read-only content examples, and CSV validation in browser memory. Reload restores the current page’s initial state; Reset demo returns to the business grid and clears the CSV review. Nothing is imported or saved. The demo excludes the signed-in preview and publishing controls. [Local setup](#local-development) creates test accounts; an existing installation requires an account in its Supabase project. The content editor saves copy; **Preview website** on business details renders it privately for the owner. A published business can be served at its subdomain once [public hosting is configured](#public-business-sites).
+### Demo and preview
+
+Explore the account-free [demo](https://weblix-platform.vercel.app/demo): fictional businesses, read-only content examples, and CSV validation in browser memory. Reload restores the current page’s initial state; Reset demo returns to the business grid and clears the CSV review. Nothing is imported or saved. The demo excludes the signed-in preview and publishing controls.
+
+[Local setup](#local-development) creates test accounts; an existing installation requires an account in its Supabase project. The content editor saves copy; **Preview website** on business details renders it privately for the owner. A published business can be served at its subdomain once [public hosting is configured](#public-business-sites).
 
 ## Architecture
 
-Weblix runs as **one Next.js App Router application**. Server-rendered pages load data; interactive forms call server actions to check access and validate input. Repository functions handle database access through Supabase with the signed-in user's session. PostgreSQL row-level security (RLS) checks which records that user can read or change.
+Weblix runs as **one Next.js App Router application**. Server-rendered pages load data; interactive forms call server actions to check access and validate input. Repository functions for signed-in workflows handle database access through the signed-in user's session. Public sites use a cookie-free anonymous Supabase client that calls the `read_public_website` security definer function, rather than using a visitor's signed-in session. PostgreSQL row-level security (RLS) checks which records that user can read or change.
 
 | Component | Responsibility |
 | --- | --- |
@@ -45,6 +49,10 @@ Weblix runs as **one Next.js App Router application**. Server-rendered pages loa
 The interface, business logic, and database access stay separate within one app. That keeps the current workflows in one deployable unit without a separate API service or worker to maintain. Background generation jobs aren't implemented.
 
 The [migrations](supabase/migrations) define three tables: `businesses` holds business facts and ownership, `website_content` holds an optional content document per business, and `business_import_receipts` records import requests and counts for retries. Deleting a business removes its content; import receipts remain so earlier requests can still be recognized.
+
+## Public business sites
+
+Set the server-only `ROOT_DOMAIN` to your root domain (for example, `useweblix.com`) and configure wildcard DNS in your hosting provider. Without `ROOT_DOMAIN`, normal app routing is used. The apex, `www`, and `*.vercel.app` serve the normal app. Locally set `ROOT_DOMAIN=localhost` and visit `<subdomain>.localhost:3000`. Only published businesses appear, using the same Granite rendering as the owner preview without its preview bar or demo contact form. Public reads use a cookie-free anonymous client and a narrow security definer database function; pages are rendered on each request so unpublishing takes effect on the next request. Apply the public website migration before enabling the domain.
 
 ## Engineering decisions
 
@@ -64,7 +72,7 @@ The [migrations](supabase/migrations) define three tables: `businesses` holds bu
 
 **Solution:** Save the content as one JSON document in a single database operation, separate from business facts. Zod checks field names, lengths, and list sizes; database constraints also reject malformed documents. A [mapping function](apps/web/lib/website-content/preview.ts) prepares the data for the server-rendered preview without inventing missing business claims.
 
-**Tradeoff:** The last successful save wins. There is no revision history or merging of concurrent edits. The current Granite design supports roofing content; public-site rendering reuses the same preview model when publishing is configured.
+**Tradeoff:** The last successful save wins. There is no revision history or merging of concurrent edits. The only design is roofing, and nothing currently stops another industry from being shown in it. Public-site rendering reuses the same preview model when publishing is configured.
 
 **Evidence:** [Content schema](apps/web/lib/website-content/schema.ts), [persistence behavior](docs/website-content/persistence.md), and [implementation and testing in PR #25](https://github.com/kaylahellbusch/weblix-platform/pull/25).
 
@@ -96,15 +104,16 @@ Planning and coordination sit outside the application runtime. These instruction
 
 - **Automatic in [CI](.github/workflows/ci.yml):** lint, TypeScript checks, Vitest/Testing Library tests, and a production build on pull requests and pushes to `main`.
 - **Run separately:** [local database checks and pgTAP suites](docs/local-database-tests.md) for validation and access rules, plus [HTTP import tests](scripts/tests/test_business_import.py) for transactions, simultaneous requests, and retries. These don't run in application CI.
+- **Run manually:** Playwright specs in [`apps/web/e2e`](apps/web/e2e) for browser workflows and visual evidence. They don't run in CI.
 - **Configuration:** the app uses the signed-in user's session and a Supabase publishable key. CSV confirmation needs a stable server-only signing secret. Uploads stay in memory, limited to 1 MiB and 500 nonblank data rows. Keep secrets and customer data out of Git and test reports.
 
 These checks cover specific behavior. A hosted installation still needs its migrations, settings, and signed-in workflows checked; passing tests or a successful deployment doesn't establish production readiness. See the [hosted setup and permission checks](docs/hosted-setup.md).
 
 ## Current status
 
-- **Implemented:** existing-account sign-in/out, password reset and update; business management with [search and business view options](https://github.com/kaylahellbusch/weblix-platform/pull/46); saved website copy and an owner-only Granite roofing preview; publishing settings and a public-site route; CSV review, confirmation, and same-request retries; [account-free demo](https://github.com/kaylahellbusch/weblix-platform/issues/44); a [public homepage](https://github.com/kaylahellbusch/weblix-platform/pull/51); local database tools and application CI.
-- **Hosted status:** business subdomains are not live on the hosted site today; an unused subdomain serves the Weblix homepage. Hosted signup/reset email delivery is unverified.
-- **Not implemented:** AI copy generation.
+- **Implemented:** existing-account sign-in/out, password reset and update; business management with [search and business view options](https://github.com/kaylahellbusch/weblix-platform/pull/46); saved website copy and an owner-only Granite roofing preview; publishing settings and a public-site route; CSV review, confirmation, and same-request retries; [account-free demo](https://github.com/kaylahellbusch/weblix-platform/issues/44); a [public homepage](https://github.com/kaylahellbusch/weblix-platform/pull/51) deployed to production when CI passes on `main`; local database tools and application CI.
+- **Hosted status:** business subdomains are built but not enabled on the hosted site yet. Hosted signup/reset email delivery is unverified.
+- **Not implemented:** AI copy generation and custom domains.
 
 ## Local development
 
@@ -131,7 +140,3 @@ See the [development guide](docs/development.md) for account details, environmen
 - [Vercel PR preview setup and use](docs/pr-previews.md) — previews require a ready-for-review PR targeting `main`.
 - [CSV format](docs/csv/business-format.md) and [confirmation/retry instructions](docs/csv/confirmation.md)
 - [Content model](apps/web/lib/website-content/README.md) and [editing/persistence behavior](docs/website-content/persistence.md)
-
-### Public business sites
-
-Set the server-only `ROOT_DOMAIN` to your root domain (for example, `useweblix.com`) and configure wildcard DNS in your hosting provider. With it unset, routing behaves as before. The apex, `www`, and `*.vercel.app` serve the normal app. Locally set `ROOT_DOMAIN=localhost` and visit `<subdomain>.localhost:3000`. Only published businesses appear, using the same Granite rendering as the owner preview without its preview bar or demo contact form. Public reads use a narrow anonymous database function; pages are rendered on each request so unpublishing takes effect on the next request. Apply the public website migration before enabling the domain.
