@@ -648,6 +648,116 @@ body {
   padding-left: 24px;
   align-self: stretch;
 }
+
+.website-status-card {
+  margin-bottom: 24px;
+  border: 1px solid #d8dce2;
+  border-radius: 16px;
+  background: white;
+  padding: 20px;
+  display: grid;
+  gap: 20px;
+}
+.editor-preview-note {
+  margin: -12px 0 16px;
+  color: #566171;
+  font-size: 0.875rem;
+}
+.website-status-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 20px;
+}
+.website-status-heading h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.website-status-line {
+  color: #566171;
+  overflow-wrap: anywhere;
+}
+.website-status-line strong {
+  color: #202734;
+  margin-right: 6px;
+}
+.website-status-actions,
+.website-status-form,
+.preview-status-actions {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.website-status-subdomain {
+  min-width: min(100%, 260px);
+}
+.website-status-subdomain label {
+  margin-bottom: 4px;
+  font-size: 0.875rem;
+}
+.website-status-subdomain input {
+  width: 100%;
+}
+.website-status-warning,
+.website-status-error {
+  color: #9a3412;
+  max-width: 70ch;
+}
+.website-status-error {
+  margin-top: 8px;
+  color: #b91c1c;
+}
+.preview-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 12px clamp(16px, 3vw, 40px);
+  border-bottom: 1px solid #d8dce2;
+  background: #f7f7f5;
+  color: #202734;
+}
+.preview-status-copy {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  min-width: 0;
+}
+.preview-status-copy > span {
+  overflow-wrap: anywhere;
+}
+.preview-status-actions {
+  flex: 0 0 auto;
+  align-items: center;
+}
+.preview-status-actions .website-status-form {
+  align-items: center;
+}
+.preview-status-actions .website-status-form button {
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .website-status-heading,
+  .preview-status-bar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .website-status-heading .secondary {
+    align-self: start;
+  }
+  .preview-status-actions {
+    align-items: stretch;
+  }
+  .preview-status-actions > *,
+  .preview-status-actions form,
+  .preview-status-actions button,
+  .preview-status-actions .secondary {
+    width: 100%;
+  }
+}
 .compact .business-actions {
   flex-direction: row;
   gap: 16px;

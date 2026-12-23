@@ -44,7 +44,7 @@ describe("createBusinessAction", () => {
     ).rejects.toThrow("NEXT_REDIRECT");
 
     expect(revalidatePath).toHaveBeenCalledWith("/admin", "layout");
-    expect(redirectMock).toHaveBeenLastCalledWith("/admin/businesses/saved-business-id");
+    expect(redirectMock).toHaveBeenLastCalledWith("/admin/businesses/saved-business-id/content");
   });
 
   it("redirects unauthenticated create attempts to login", async () => {

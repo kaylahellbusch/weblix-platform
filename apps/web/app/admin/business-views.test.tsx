@@ -26,12 +26,20 @@ describe("business browsing", () => {
     fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
     expect(screen.getByText("Summit Plumbing")).toBeInTheDocument();
   });
-  it("shows each business's initial instead of a fake preview and keeps search with one business", () => {
+  it("shows each business's initial and real draft status", () => {
     render(<BusinessViews businesses={businesses.slice(0, 1)} />);
     const tile = screen.getByText("W").closest(".website-placeholder");
-    expect(tile).toHaveAttribute("aria-hidden", "true");
-    expect(tile).toHaveTextContent("No preview yet");
+    expect(tile).not.toHaveAttribute("aria-hidden", "true");
+    expect(tile).toHaveTextContent("Draft");
     expect(screen.getByLabelText("Search businesses")).toBeInTheDocument();
+  });
+  it("does not call a published business reachable when its public URL is unavailable", () => {
+    render(<BusinessViews businesses={[
+      { ...businesses[0], published: true, publicUrl: null },
+      { ...businesses[1], published: true, publicUrl: "https://summit.example.test" },
+    ]} />);
+    expect(screen.getByText("Published · not reachable")).toBeInTheDocument();
+    expect(screen.getByText("Published", { exact: true })).toBeInTheDocument();
   });
   it("restores the browser preference and tolerates invalid or unavailable storage", () => {
     localStorage.setItem("weblix-business-view", "compact");

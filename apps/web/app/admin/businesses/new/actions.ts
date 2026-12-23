@@ -47,5 +47,5 @@ export async function createBusinessAction(
 
   // Refreshes the list and the sidebar's business names.
   revalidatePath("/admin", "layout");
-  redirect(`/admin/businesses/${result.business.id}`);
+  redirect(`/admin/businesses/${result.business.id}/content`);
 }

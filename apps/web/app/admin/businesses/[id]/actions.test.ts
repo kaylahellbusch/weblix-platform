@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { revalidatePath } from "next/cache";
-import { updateBusinessAction, deleteBusinessAction } from "./actions";
-import { updateBusinessForCurrentUser, deleteBusinessForCurrentUser } from "@/lib/businesses/service";
+import { updateBusinessAction, deleteBusinessAction, publishBusinessAction } from "./actions";
+import { updateBusinessForCurrentUser, deleteBusinessForCurrentUser, updatePublishingForCurrentUser } from "@/lib/businesses/service";
+import { SUBDOMAIN_TAKEN } from "@/lib/businesses/publishing";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 vi.mock("next/navigation", () => ({
@@ -11,7 +12,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: vi.fn() }));
 vi.mock("@/lib/businesses/service", () => ({
-  updateBusinessForCurrentUser: vi.fn(), deleteBusinessForCurrentUser: vi.fn(),
+  updateBusinessForCurrentUser: vi.fn(), deleteBusinessForCurrentUser: vi.fn(), updatePublishingForCurrentUser: vi.fn(),
 }));
 const id = "29d25f3f-2a5c-4c43-bdd5-6b84b8687d21";
 function form(fields: Record<string, string> = {}) {
@@ -107,5 +108,34 @@ describe("publishing validation", () => {
     expect(result.fieldErrors?.subdomain).toMatch(/already in use/);
     expect(result.values).toMatchObject({ subdomain: "example-roof", published: "on" });
     expect(revalidatePath).not.toHaveBeenCalled();
+  });
+});
+
+describe("publish business action", () => {
+  it("requires a valid subdomain before publishing", async () => {
+    const result = await publishBusinessAction(id, {}, form({ published: "on", subdomain: "" }));
+    expect(result.fieldErrors?.subdomain).toMatch(/subdomain/i);
+    expect(updatePublishingForCurrentUser).not.toHaveBeenCalled();
+  });
+
+  it("publishes with the submitted subdomain and revalidates without redirecting", async () => {
+    vi.mocked(updatePublishingForCurrentUser).mockResolvedValue({ status: "success" });
+    const result = await publishBusinessAction(id, {}, form({ published: "on", subdomain: "example-roof" }));
+    expect(result.saved).toBe(true);
+    expect(updatePublishingForCurrentUser).toHaveBeenCalledWith({}, id, { published: true, subdomain: "example-roof" });
+    expect(revalidatePath).toHaveBeenCalledWith("/admin", "layout");
+  });
+
+  it("unpublishes without passing a subdomain so the saved address is kept", async () => {
+    vi.mocked(updatePublishingForCurrentUser).mockResolvedValue({ status: "success" });
+    const result = await publishBusinessAction(id, {}, form({ published: "" }));
+    expect(result.saved).toBe(true);
+    expect(updatePublishingForCurrentUser).toHaveBeenCalledWith({}, id, { published: false });
+  });
+
+  it("reuses the taken-subdomain message", async () => {
+    vi.mocked(updatePublishingForCurrentUser).mockResolvedValue({ status: "subdomain-taken" });
+    const result = await publishBusinessAction(id, {}, form({ published: "on", subdomain: "example-roof" }));
+    expect(result.fieldErrors?.subdomain).toBe(SUBDOMAIN_TAKEN);
   });
 });

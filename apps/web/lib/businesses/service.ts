@@ -6,10 +6,12 @@ import type { CreateBusinessInput } from "@/lib/businesses/schema";
 import {
   createBusinessForOwner,
   updateBusinessForOwner,
+  updatePublishingForOwner,
   deleteBusinessForOwner,
   getBusinessByIdForOwner,
   listBusinessesByOwner,
   type Business,
+  type PublishingUpdateInput,
 } from "@/lib/businesses/repository";
 
 type AppSupabaseClient = SupabaseClient<Database>;
@@ -31,6 +33,23 @@ export async function updateBusinessForCurrentUser(
     if (error || !user) return { status: "unauthenticated" };
 
     const business = await updateBusinessForOwner(supabase, businessId, user.id, input);
+    return { status: business ? "success" : "not-found" };
+  } catch (error) {
+    if (error instanceof SubdomainTakenError) return { status: "subdomain-taken" };
+    return { status: "error" };
+  }
+}
+
+export async function updatePublishingForCurrentUser(
+  supabase: AppSupabaseClient,
+  businessId: string,
+  input: PublishingUpdateInput,
+): Promise<BusinessMutationResult> {
+  try {
+    const { data: { user }, error } = await supabase.auth.getUser();
+    if (error || !user) return { status: "unauthenticated" };
+
+    const business = await updatePublishingForOwner(supabase, businessId, user.id, input);
     return { status: business ? "success" : "not-found" };
   } catch (error) {
     if (error instanceof SubdomainTakenError) return { status: "subdomain-taken" };

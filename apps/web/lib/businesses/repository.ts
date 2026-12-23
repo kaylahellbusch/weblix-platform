@@ -8,6 +8,35 @@ export type Business = Database["public"]["Tables"]["businesses"]["Row"];
 
 type AppSupabaseClient = SupabaseClient<Database>;
 
+export type PublishingUpdateInput = {
+  published: boolean;
+  subdomain?: string;
+};
+
+export async function updatePublishingForOwner(
+  supabase: AppSupabaseClient,
+  businessId: string,
+  ownerId: string,
+  input: PublishingUpdateInput,
+): Promise<Business | null> {
+  const update = input.subdomain === undefined
+    ? { published: input.published }
+    : { published: input.published, subdomain: input.subdomain };
+  const { data, error } = await supabase
+    .from("businesses")
+    .update(update)
+    .eq("owner_id", ownerId)
+    .eq("id", businessId)
+    .select("*")
+    .maybeSingle();
+
+  if (error) {
+    if (isSubdomainUniqueViolation(error)) throw new SubdomainTakenError();
+    throw new Error("Unable to update publishing.");
+  }
+  return data;
+}
+
 export async function updateBusinessForOwner(
   supabase: AppSupabaseClient,
   businessId: string,

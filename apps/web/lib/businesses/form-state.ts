@@ -9,6 +9,13 @@ export type BusinessFormState = {
   values?: BusinessFormValues;
 };
 
+export type PublishingFormState = {
+  formError?: string;
+  fieldErrors?: { subdomain?: string };
+  values?: { subdomain?: string; published?: string };
+  saved?: boolean;
+};
+
 export function getBusinessFormValues(formData: FormData): BusinessFormValues {
   return Object.fromEntries(
     EDIT_BUSINESS_FIELDS.map((field) => [field, String(formData.get(field) ?? "")]),

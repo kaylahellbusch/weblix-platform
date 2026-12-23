@@ -44,6 +44,7 @@ describe("website content editor", () => {
     expect(content.services.map((item: { title: string }) => item.title)).toEqual(["Second", "First"]);
     expect(content.serviceAreas).toEqual(["B", "A"]);
     expect(screen.getByRole("link", { name: "Cancel" })).toHaveAttribute("href", "/admin/businesses/example");
+    expect(screen.getByRole("link", { name: "Preview" })).toHaveAttribute("href", "/admin/businesses/example/preview");
     expect(action).not.toHaveBeenCalled();
   });
   it("retains exact values and order after repeated server validation failures", async () => {

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import PreviewPage from "./page";
 import { requireAuthenticatedUser } from "@/lib/auth/user";
@@ -6,6 +6,7 @@ import { getBusinessByIdForOwner } from "@/lib/businesses/repository";
 import { readWebsiteContent } from "@/lib/website-content/repository";
 vi.mock("next/font/google", () => ({ Inter: () => ({ className: "inter" }) }));
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("not-found"); } }));
+vi.mock("next/headers", () => ({ headers: vi.fn(async () => new Headers({ host: "localhost:3000" })) }));
 vi.mock("@/lib/auth/user", () => ({ requireAuthenticatedUser: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: vi.fn(async () => ({})) }));
 vi.mock("@/lib/businesses/repository", () => ({ getBusinessByIdForOwner: vi.fn() }));
@@ -36,6 +37,25 @@ describe("website preview page", () => {
     expect(screen.queryByRole("link", { name: "Areas We Serve" })).not.toBeInTheDocument();
     expect(screen.getByRole("button")).toBeDisabled();
     expect(screen.getByText(/Read-only/)).toBeInTheDocument();
+  });
+  it("renders the private preview publish bar with the business publish state", async () => {
+    vi.mocked(getBusinessByIdForOwner).mockResolvedValue({
+      id,
+      name: "Example Roofing",
+      published: true,
+      subdomain: null,
+      phone: "208-555-0100",
+      email: "owner@example.test",
+      city: "Boise",
+      state: "ID",
+      website: "https://example.test",
+    } as never);
+
+    render(await PreviewPage(props));
+
+    const publishBar = screen.getByRole("region", { name: "Website preview controls" });
+    expect(within(publishBar).getByText("Published", { exact: true })).toBeInTheDocument();
+    expect(publishBar).toHaveTextContent("Published · No address yet");
   });
   it("renders hostile text literally and never links unsafe contact values", async () => {
     vi.mocked(getBusinessByIdForOwner).mockResolvedValue({ id, name: "Example", website: "javascript:alert(1)", phone: "javascript:bad", email: "bad" } as never);
