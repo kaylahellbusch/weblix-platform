@@ -20,10 +20,21 @@ export async function updatePasswordAction(
   if (!hasRecentRecoveryClaims(data?.claims)) return { error: RECOVERY_REQUIRED_MESSAGE };
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: "Unable to update your password. Please request a new link." };
-  try {
-    await supabase.auth.signOut({ scope: "others" });
-  } catch {
-    // Password changes remain successful if revoking other sessions fails.
+  let revokeError = false;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const { error: signOutError } = await supabase.auth.signOut({ scope: "others" });
+      if (!signOutError) {
+        revokeError = false;
+        break;
+      }
+      revokeError = true;
+    } catch {
+      revokeError = true;
+    }
+  }
+  if (revokeError) {
+    console.error("Failed to revoke other sessions after password update");
   }
   redirect("/admin");
 }

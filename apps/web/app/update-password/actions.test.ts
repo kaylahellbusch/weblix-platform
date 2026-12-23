@@ -34,11 +34,30 @@ describe("update password action", () => {
     data.set("confirmation", "new-password");
     getClaims.mockResolvedValueOnce({ data: { claims: { amr: [{ method: "recovery", timestamp: Math.floor(Date.now() / 1000) - 60 }] } } });
     updateUser.mockResolvedValueOnce({ error: null });
-    signOut.mockResolvedValueOnce({ error: new Error("could not revoke other sessions") });
+    signOut.mockResolvedValueOnce({ error: new Error("could not revoke other sessions") }).mockResolvedValueOnce({ error: null });
     await updatePasswordAction({}, data);
     expect(updateUser).toHaveBeenCalledWith({ password: "new-password" });
-    expect(signOut).toHaveBeenCalledWith({ scope: "others" });
+    expect(signOut).toHaveBeenCalledTimes(2);
+    expect(signOut).toHaveBeenNthCalledWith(1, { scope: "others" });
+    expect(signOut).toHaveBeenNthCalledWith(2, { scope: "others" });
     expect(redirect).toHaveBeenCalledWith("/admin");
+  });
+
+  it("logs a generic server error after returned sign-out errors", async () => {
+    const data = new FormData();
+    data.set("password", "new-password");
+    data.set("confirmation", "new-password");
+    getClaims.mockResolvedValueOnce({ data: { claims: { amr: [{ method: "recovery", timestamp: Math.floor(Date.now() / 1000) - 60 }] } } });
+    updateUser.mockResolvedValueOnce({ error: null });
+    signOut.mockResolvedValue({ error: new Error("email=person@example.com token=secret password=new-password") });
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    await updatePasswordAction({}, data);
+
+    expect(signOut).toHaveBeenCalledTimes(2);
+    expect(consoleError).toHaveBeenCalledWith("Failed to revoke other sessions after password update");
+    expect(redirect).toHaveBeenCalledWith("/admin");
+    consoleError.mockRestore();
   });
 
   it("does not fail the password change when session revocation throws", async () => {
@@ -47,8 +66,9 @@ describe("update password action", () => {
     data.set("confirmation", "new-password");
     getClaims.mockResolvedValueOnce({ data: { claims: { amr: [{ method: "otp", timestamp: Math.floor(Date.now() / 1000) }] } } });
     updateUser.mockResolvedValueOnce({ error: null });
-    signOut.mockRejectedValueOnce(new Error("network failure"));
+    signOut.mockRejectedValueOnce(new Error("network failure")).mockResolvedValueOnce({ error: null });
     await updatePasswordAction({}, data);
+    expect(signOut).toHaveBeenCalledTimes(2);
     expect(redirect).toHaveBeenCalledWith("/admin");
   });
 
