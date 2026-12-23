@@ -23,7 +23,7 @@ export default async function LoginPage({
         <p className="mt-2 text-sm text-slate-600">
           Manage your businesses and saved website content.
         </p>
-        {searchParams && (await searchParams).notice === "confirm" ? <p role="alert" className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Try signing in. If that doesn&apos;t work, your link may have expired.</p> : null}
+        {searchParams && (await searchParams).notice === "confirm" ? <p role="alert" className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Try signing in. If that doesn&apos;t work, the link may have expired or was opened in another browser. Request a new link and open it in the same browser.</p> : null}
 
         <div className="mt-6">
           <LoginForm signupEnabled={process.env.SIGNUP_ENABLED === "true"} />

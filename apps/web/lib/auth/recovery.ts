@@ -15,7 +15,7 @@ export function hasRecentRecoveryClaims(
     if (!entry || typeof entry !== "object") return false;
     const amr = entry as { method?: unknown; timestamp?: unknown };
     return (
-      (amr.method === "recovery" || amr.method === "otp") &&
+      amr.method === "recovery" &&
       typeof amr.timestamp === "number" &&
       Number.isFinite(amr.timestamp) &&
       amr.timestamp <= nowSeconds &&

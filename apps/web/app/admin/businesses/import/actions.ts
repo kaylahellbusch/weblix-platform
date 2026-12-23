@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { confirmBusinessImport } from "@/lib/business-csv/repository";
+import { BusinessLimitError, confirmBusinessImport } from "@/lib/business-csv/repository";
 import { createReviewToken, verifyReviewToken, csvDigest } from "@/lib/business-csv/review-token";
 import { requireAuthenticatedUser } from "@/lib/auth/user";
 import { reviewCsvUpload } from "@/lib/business-csv/upload";
@@ -55,7 +55,10 @@ export async function confirmBusinessCsvAction(formData: FormData): Promise<Impo
     const data = await confirmBusinessImport(key, digest, result);
     revalidatePath("/admin", "layout");
     return { inserted: data, invalid: result.counts.invalid, duplicate: result.counts.duplicate };
-  } catch {
+  } catch (error) {
+    if (error instanceof BusinessLimitError) {
+      return { error: "You have reached the limit of 2,000 businesses. Remove some before importing more." };
+    }
     return { uncertain: true, error: "The import outcome is unknown. Retry this same request to safely retrieve its result." };
   }
 }

@@ -5,7 +5,7 @@ import { getAuthRedirectUrl } from "@/lib/auth/redirect";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type SignupState = { error?: string; message?: string };
-const SIGNUP_CONFIRMATION_MESSAGE = "Check your email to finish creating your account.";
+const SIGNUP_CONFIRMATION_MESSAGE = "Check your email to finish creating your account. Open the link in the same browser where you signed up.";
 
 export async function signupAction(
   _previousState: SignupState,

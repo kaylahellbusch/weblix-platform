@@ -9,6 +9,7 @@ import {
   deleteBusinessForOwner,
   getBusinessByIdForOwner,
   listBusinessesByOwner,
+  isBusinessLimitError,
   type Business,
 } from "@/lib/businesses/repository";
 
@@ -56,6 +57,7 @@ export async function deleteBusinessForCurrentUser(
 export type CreateBusinessResult =
   | { status: "success"; business: Business }
   | { status: "unauthenticated" }
+  | { status: "limit-reached" }
   | { status: "error" };
 
 export async function createBusinessForCurrentUser(
@@ -73,7 +75,8 @@ export async function createBusinessForCurrentUser(
   try {
     const business = await createBusinessForOwner(supabase, user.id, input);
     return { status: "success", business };
-  } catch {
+  } catch (error) {
+    if (isBusinessLimitError(error)) return { status: "limit-reached" };
     return { status: "error" };
   }
 }

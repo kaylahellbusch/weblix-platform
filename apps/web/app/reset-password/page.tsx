@@ -11,7 +11,7 @@ export default async function ResetPasswordPage({
         <div className="mb-8"><Brand /></div>
         <h1 className="text-2xl font-semibold text-slate-900">Reset your password</h1>
         <p className="mt-2 text-sm text-slate-600">Enter your email and we’ll send a reset link if an account exists.</p>
-        {error === "expired" ? <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">That link is expired or already used. Request a new link.</p> : null}
+        {error === "expired" ? <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">That link is expired or already used, or it was opened in another browser. Request a new link and open it in the same browser.</p> : null}
         <div className="mt-6"><ResetPasswordForm /></div>
       </section>
     </main>
