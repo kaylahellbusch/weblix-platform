@@ -29,4 +29,18 @@ describe("WebsiteStatus preview bar", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Publishing failed.");
   });
+
+  it.each(["bar", "card"] as const)("shows the unpublished warning and hides View site when no public URL exists (%s)", (variant) => {
+    render(<WebsiteStatus {...props} published subdomain="example-roof" variant={variant} />);
+
+    expect(screen.getByText("Marked published, but public website addresses are not set up yet, so it is not reachable.")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "View site" })).not.toBeInTheDocument();
+  });
+
+  it.each(["bar", "card"] as const)("shows View site and no warning when a public URL exists (%s)", (variant) => {
+    render(<WebsiteStatus {...props} published subdomain="example-roof" publicUrl="https://example-roof.example.test" variant={variant} />);
+
+    expect(screen.getByRole("link", { name: "View site" })).toHaveAttribute("href", "https://example-roof.example.test");
+    expect(screen.queryByText("Marked published, but public website addresses are not set up yet, so it is not reachable.")).not.toBeInTheDocument();
+  });
 });
