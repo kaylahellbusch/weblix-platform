@@ -83,6 +83,7 @@ export function WebsiteStatus({
           <Link href={contentHref} className="secondary">Back to editing</Link>
           <span><strong>{status}</strong> · {address}</span>
           {unreachable ? <span className="website-status-warning">Marked published, but public website addresses are not set up yet, so it is not reachable.</span> : null}
+          {state.formError ? <p role="alert" className="website-status-error">{state.formError}</p> : null}
         </div>
         <div className="preview-status-actions">
           {!published && subdomain ? publishForm : null}
