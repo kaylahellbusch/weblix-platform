@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { brandColorSchema } from "./brand-colors";
 
 const optionalText = (max: number) =>
   z.preprocess(
@@ -10,6 +11,7 @@ const optionalText = (max: number) =>
 export const websiteContentSchema = z.strictObject({
   headline: optionalText(160),
   introduction: optionalText(2000),
+  brandColor: brandColorSchema.optional(),
   services: z.array(z.strictObject({
     title: z.string().trim().min(1).max(120),
     description: z.string().trim().min(1).max(1000),

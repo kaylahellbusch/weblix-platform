@@ -1,9 +1,10 @@
 # Website content persistence
 
 Owners open **Edit website** from the business list, or the **Content** tab, at
-`/admin/businesses/[id]/content`. Headline, introduction, ordered services and
-ordered service areas use `apps/web/lib/website-content/schema.ts`. All sections
-may be cleared. Text is literal, with no HTML interpretation. Add/remove and
+`/admin/businesses/[id]/content`. Headline, introduction, brand color, ordered
+services and ordered service areas use `apps/web/lib/website-content/schema.ts`.
+Text and list sections may be cleared; an omitted brand color uses Evergreen.
+Text is literal, with no HTML interpretation. Add/remove and
 move-up/down controls change only the draft until Save; Cancel returns to the
 business without writing. JavaScript is required for this editor.
 
@@ -23,8 +24,9 @@ The server reuses the strict contract, trims text, and validates read results.
 
 The app requires the environment variables in `apps/web/.env.example`. Apply
 `supabase/migrations/20261017230000_create_website_content.sql` after the existing
-business migration **only in an authorized environment**. Existing business rows
-need no backfill. A hosted migration and deployment require separate approval.
+business migration, then `supabase/migrations/20261224100000_brand_color.sql`,
+**only in an authorized environment**. Existing business rows need no backfill. A
+hosted migration and deployment require separate approval.
 
 For disposable local verification, create a separate Supabase project directory,
 copy this repository's `supabase/migrations` and `supabase/tests` directories into

@@ -12,6 +12,7 @@ export type WebsitePreview = {
   introduction?: string;
   services?: WebsiteContent["services"];
   serviceAreas?: WebsiteContent["serviceAreas"];
+  brandColor?: WebsiteContent["brandColor"];
   actions: { phone?: string; email?: string; website?: string };
 };
 
@@ -49,6 +50,7 @@ export function toWebsitePreview(
     ...(parsed.introduction ? { introduction: parsed.introduction } : {}),
     ...(parsed.services.length ? { services: parsed.services } : {}),
     ...(parsed.serviceAreas.length ? { serviceAreas: parsed.serviceAreas } : {}),
+    ...(parsed.brandColor ? { brandColor: parsed.brandColor } : {}),
     actions,
   };
 }

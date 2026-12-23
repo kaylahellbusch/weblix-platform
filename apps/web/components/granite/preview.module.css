@@ -1,5 +1,5 @@
 .preview {
-  --green: #1e4f32;
+  --brand-color: #1e4f32;
   background: white;
   color: #0f172a;
   font-size: 16px;
@@ -21,7 +21,7 @@
 .brand strong { font-size: 20px; text-transform: uppercase; letter-spacing: -.5px; }
 .brand span span { font-size: 16px; letter-spacing: .4px; color: #4b5563; }
 .desktopNav { display: flex; gap: 24px; font-weight: 500; }
-.headerPhone { display: flex; align-items: center; gap: 8px; color: var(--green) !important; font-weight: 500; }
+.headerPhone { display: flex; align-items: center; gap: 8px; color: var(--brand-color) !important; font-weight: 500; }
 .mobileMenu, .mobilePhone { display: none; }
 .hero { position: relative; overflow: hidden; background: #0f172a; }
 .heroImage { object-fit: cover; object-position: bottom center; }
@@ -29,14 +29,13 @@
 .hero > .container { position: relative; }
 .heroContent { padding: 112px 0; max-width: 768px; color: white; }
 .preview .hero h1 { font-size: 48px; line-height: 1; font-weight: 700; margin-bottom: 48px; color: white; letter-spacing: normal; }
-.button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 32px; border-radius: 9999px; background: var(--green); color: white !important; }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 32px; border-radius: 9999px; background: var(--brand-color); color: white !important; }
 .contactSection { padding: 48px 0; background: #f8fafc; }
 .contactGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
-.publicContactGrid { grid-template-columns: 1fr; }
 .introduction { margin-bottom: 24px !important; white-space: pre-line; color: #475569; }
 .contacts { display: grid; gap: 16px; color: #475569; }
 .contacts > div { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
-.contacts svg { color: var(--green); width: 20px; height: 20px; flex-shrink: 0; }
+.contacts svg { color: var(--brand-color); width: 20px; height: 20px; flex-shrink: 0; }
 .contacts a { text-decoration: underline; }
 .demo { padding: 24px; border-radius: 12px; background: white; box-shadow: 0 1px 2px #0000000d; }
 .preview .demo p { font-size: 14px; margin-bottom: 16px; }
@@ -45,7 +44,7 @@
 .preview .demo :is(input, textarea) { display: block; width: 100%; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 12px; background: white; font: inherit; font-size: 14px; color: #475569; box-shadow: none; }
 .preview .demo input { height: 40px; min-height: 40px; }
 .preview .demo textarea { min-height: 120px; }
-.preview .demo button { background: var(--green); border: 0; border-radius: 8px; padding: 8px 16px; color: white; font: inherit; height: 40px; opacity: 1; cursor: default; }
+.preview .demo button { background: var(--brand-color); border: 0; border-radius: 8px; padding: 8px 16px; color: white; font: inherit; height: 40px; opacity: 1; cursor: default; }
 .contactForm { display: grid; gap: 16px; }
 .contactForm form { display: grid; gap: 16px; }
 .contactForm label { display: block; font-weight: 400; font-size: 16px; }
@@ -60,7 +59,7 @@
 .preview .sectionTitle { text-align: center; margin-bottom: 48px; }
 .services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
 .card { border: 1px solid #f1f5f9; border-radius: 12px; padding: 16px; box-shadow: 0 1px 2px #0000000d; }
-.icon { display: flex; align-items: center; justify-content: center; background: #1e4f321a; border-radius: 9999px; width: 48px; height: 48px; margin-bottom: 12px; color: var(--green); }
+.icon { display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--brand-color) 10%, transparent); border-radius: 9999px; width: 48px; height: 48px; margin-bottom: 12px; color: var(--brand-color); }
 .icon svg { width: 24px; height: 24px; }
 .preview .card h3 { font-size: 18px; line-height: 28px; margin-bottom: 4px; }
 .card p { font-size: 14px; color: #475569; white-space: pre-line; }
@@ -87,7 +86,7 @@
   .brand strong { font-size: 16px; }
   .brand span span { font-size: 14px; }
   .desktopNav { display: none; }
-  .mobilePhone { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px; background: var(--green); color: white; padding: 8px 16px; margin-bottom: 8px; }
+  .mobilePhone { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px; background: var(--brand-color); color: white; padding: 8px 16px; margin-bottom: 8px; }
   .mobilePhone a { text-decoration: underline; }
   .mobileMenu { display: block; }
   .mobileMenu summary { cursor: pointer; padding: 8px; }

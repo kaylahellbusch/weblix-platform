@@ -5,6 +5,7 @@ normalized type. Objects reject unknown fields. Headline (max 160) and introduct
 (max 2000) are trimmed; missing/blank text becomes undefined. Arrays default to
 empty: services allows 20 ordered title/description pairs (1–120/1–1000 trimmed
 characters); serviceAreas allows 50 ordered strings (1–120 trimmed characters).
+The optional `brandColor` is one of six named colors; it is not a CSS value.
 Nulls, wrong types, blank entries and excess lengths/counts fail with Zod issues.
 Strings are literal plain text, including markup characters. Consumers must render
 text safely and never interpret these values as HTML.

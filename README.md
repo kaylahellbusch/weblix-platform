@@ -12,11 +12,15 @@ Built with **Next.js, React, TypeScript, and Supabase/PostgreSQL**.
 
 [Features](#key-features) · [Architecture](#architecture) · [Engineering decisions](#engineering-decisions) · [AI workflow](#ai-assisted-development-workflow) · [Run locally](#local-development)
 
+![A published example site for a fictional roofing business, with a chosen brand color](docs/images/published-site.png)
+
+Synthetic data from a local run.
+
 ## Key features
 
 - **Business management:** create, view, edit, and delete business records, with contact and location details.
 - **Publishing settings:** the business edit page saves a unique subdomain and a Published switch, off by default. The public-site route serves published businesses when `ROOT_DOMAIN` and the public website migration are configured.
-- **Website content editing:** save a headline, introduction, ordered services, and service areas. Validation keeps failed edits in the form so you can correct them.
+- **Website content editing:** save a headline, introduction, ordered services, service areas, and a brand color. Validation keeps failed edits in the form so you can correct them.
 - **[Read-only website preview](https://github.com/kaylahellbusch/weblix-platform/pull/69):** open **Preview website** from business details to see saved facts and content in the Granite roofing design. Empty sections are omitted, and the private preview's demo contact form sends nothing. Published sites have a visitor contact form and an owner-only Messages inbox.
 - **CSV review and import:** inspect valid rows, errors, and duplicates before confirming. The import saves valid unique rows together, with a way to retry if the response is lost.
 - **Account separation:** each signed-in account manages its own businesses and content, with access checks in both the app and database. Public sites use a separate cookie-free anonymous client that calls a narrow security definer function.
