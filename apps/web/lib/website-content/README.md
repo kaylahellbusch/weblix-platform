@@ -23,3 +23,7 @@ Synthetic fixtures are in `fixtures.ts`. Reproduce runtime examples from apps/we
 ```sh
 npx vite-node lib/website-content/example.ts
 ```
+
+`createStarterDraft` creates deterministic, no-AI starter content from business
+facts and selected roofing services. It uses only the entered city as a service
+area and never persists anything; the editor must be saved separately.
