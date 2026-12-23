@@ -3,7 +3,9 @@ import { redirect } from "next/navigation";
 import { LoginForm } from "@/app/login/login-form";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: { searchParams: Promise<{ notice?: string }> }) {
   const supabase = await createSupabaseServerClient();
   const {
     data: { user },
@@ -21,6 +23,7 @@ export default async function LoginPage() {
         <p className="mt-2 text-sm text-slate-600">
           Manage your businesses and saved website content.
         </p>
+        {searchParams && (await searchParams).notice === "confirm" ? <p role="alert" className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Try signing in. If that doesn&apos;t work, your link may have expired.</p> : null}
 
         <div className="mt-6">
           <LoginForm signupEnabled={process.env.SIGNUP_ENABLED === "true"} />

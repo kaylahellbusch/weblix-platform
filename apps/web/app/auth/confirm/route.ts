@@ -24,6 +24,8 @@ export async function GET(request: NextRequest) {
       ? await supabase.auth.verifyOtp({ token_hash: tokenHash, type })
       : { error: new Error("Missing confirmation token") };
 
-  if (result.error) return redirectFor(request, failurePath);
+  if (result.error) {
+    return redirectFor(request, next === "/update-password" ? failurePath : "/login?notice=confirm");
+  }
   return redirectFor(request, next);
 }

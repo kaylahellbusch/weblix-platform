@@ -56,10 +56,6 @@ export function LoginForm({ signupEnabled = false }: { signupEnabled?: boolean }
         </div>
       </div>
 
-      <div className="flex justify-end">
-        <Link href="/reset-password" className="text-sm text-blue-700 hover:underline">Forgot password?</Link>
-      </div>
-
       {state.error ? (
         <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
           {state.error}
@@ -73,6 +69,7 @@ export function LoginForm({ signupEnabled = false }: { signupEnabled?: boolean }
       >
         {pending ? "Signing in..." : "Sign in"}
       </button>
+      <Link href="/reset-password" className="block text-center text-sm text-blue-700 hover:underline">Forgot password?</Link>
       {signupEnabled ? <Link href="/signup" className="block text-center text-sm text-blue-700 hover:underline">Create account</Link> : null}
     </form>
   );
