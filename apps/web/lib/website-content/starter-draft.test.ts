@@ -4,10 +4,15 @@ import { createStarterDraft, isRoofingIndustry, roofingStarterServices, type Sta
 
 const roofing: StarterDraftBusiness = { name: "Neutral Business", industry: "Residential roofing", city: "Boise", state: "ID" };
 const nonRoofing: StarterDraftBusiness = { name: "Neutral Business", industry: "Waterproofing", city: "Boise", state: "ID" };
+const allRoofingServices = roofingStarterServices();
 const fixtures: Array<[StarterDraftBusiness, ReturnType<typeof roofingStarterServices>]> = [
-  [roofing, roofingStarterServices()],
-  [{ ...roofing, industry: "Soundproofing" }, roofingStarterServices()],
-  [{ ...roofing, city: "", state: "ID" }, roofingStarterServices().slice(0, 2)],
+  [roofing, allRoofingServices],
+  [{ ...roofing, name: "N".repeat(120) }, allRoofingServices],
+  [{ ...roofing, name: "🏠 Neutral Roofing" }, allRoofingServices],
+  [{ ...roofing, city: "C".repeat(255), state: "S".repeat(255) }, allRoofingServices],
+  [{ ...roofing, city: undefined }, allRoofingServices],
+  [{ ...roofing, city: "Boise", state: undefined }, allRoofingServices],
+  [{ ...roofing, industry: "Soundproofing" }, allRoofingServices],
   [nonRoofing, roofingStarterServices().slice(0, 2)],
 ];
 
@@ -27,7 +32,7 @@ describe("createStarterDraft", () => {
   });
 
   it("keeps generated text neutral", () => {
-    const banned = /price|\$|rating|star|review|testimonial|years? in business|since|licensed|insured|bonded|certified|family owned|locally owned|warranty|guarantee|free estimate|free inspection|emergency|24\/7|experienced|trusted|expert|professional team|our crew|quality|reliable|best|affordable|fast|satisfaction|promise|years/i;
+    const banned = /price|\$|rating|star|review|testimonial|years? in business|since|licensed|insured|bonded|certified|family[- ]owned|locally[- ]owned|warranty|guarantee|free estimate|free inspection|emergency|24\/7|experienced|trusted|expert|professional team|our crew|quality|reliable|best|affordable|fast|satisfaction|promise|years/i;
     for (const [business, services] of fixtures) {
       const content = createStarterDraft(business, services);
       const text = [content.headline, content.introduction, ...content.services.map(service => service.description)].join(" ");
