@@ -36,7 +36,7 @@ describe("auth confirmation route", () => {
     async (next) => {
       vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://app.example.com");
       exchange.mockResolvedValue({ error: null });
-      createClient.mockResolvedValue({ auth: { exchangeCodeForSession: exchange, verifyOtp: verify } });
+      createClient.mockResolvedValue({ auth: { exchangeCodeForSession: exchange } });
       const response = await GET(new NextRequest(`http://request.test/auth/confirm?code=good&next=${encodeURIComponent(next)}`));
       expect(response.headers.get("location")).toBe("https://app.example.com/admin");
       vi.unstubAllEnvs();
@@ -46,7 +46,7 @@ describe("auth confirmation route", () => {
   it("honors an allowed non-default next value after a successful exchange", async () => {
     vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://app.example.com");
     exchange.mockResolvedValue({ error: null });
-    createClient.mockResolvedValue({ auth: { exchangeCodeForSession: exchange, verifyOtp: verify } });
+    createClient.mockResolvedValue({ auth: { exchangeCodeForSession: exchange } });
     const response = await GET(new NextRequest("http://request.test/auth/confirm?code=good&next=/update-password"));
     expect(response.headers.get("location")).toBe("https://app.example.com/update-password");
     vi.unstubAllEnvs();
@@ -57,7 +57,7 @@ describe("auth confirmation route", () => {
     async (next) => {
       vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://app.example.com");
       exchange.mockResolvedValue({ error: new Error("expired") });
-      createClient.mockResolvedValue({ auth: { exchangeCodeForSession: exchange, verifyOtp: verify } });
+      createClient.mockResolvedValue({ auth: { exchangeCodeForSession: exchange } });
       const response = await GET(new NextRequest(`http://request.test/auth/confirm?code=bad&next=${encodeURIComponent(next)}`));
       expect(response.headers.get("location")).toBe("https://app.example.com/login?notice=confirm");
       vi.unstubAllEnvs();
