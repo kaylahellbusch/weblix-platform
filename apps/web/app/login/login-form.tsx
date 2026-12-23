@@ -2,11 +2,12 @@
 
 import { useActionState, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import Link from "next/link";
 import { loginAction, type LoginState } from "@/app/login/actions";
 
 const initialState: LoginState = {};
 
-export function LoginForm() {
+export function LoginForm({ signupEnabled = false }: { signupEnabled?: boolean }) {
   const [state, action, pending] = useActionState(loginAction, initialState);
 
   const [passwordVisible, setPasswordVisible] = useState(false);
@@ -55,6 +56,10 @@ export function LoginForm() {
         </div>
       </div>
 
+      <div className="flex justify-end">
+        <Link href="/reset-password" className="text-sm text-blue-700 hover:underline">Forgot password?</Link>
+      </div>
+
       {state.error ? (
         <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
           {state.error}
@@ -68,6 +73,7 @@ export function LoginForm() {
       >
         {pending ? "Signing in..." : "Sign in"}
       </button>
+      {signupEnabled ? <Link href="/signup" className="block text-center text-sm text-blue-700 hover:underline">Create account</Link> : null}
     </form>
   );
 }

@@ -23,7 +23,7 @@ export default async function LoginPage() {
         </p>
 
         <div className="mt-6">
-          <LoginForm />
+          <LoginForm signupEnabled={process.env.SIGNUP_ENABLED === "true"} />
         </div>
       </section>
     </main>
