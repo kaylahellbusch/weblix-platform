@@ -28,4 +28,13 @@ describe("requireAppHost", () => {
 
     expect(redirect).not.toHaveBeenCalled();
   });
+
+  it("leaves local servers on other ports alone", async () => {
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "http://localhost:3000");
+    get.mockReturnValue("localhost:3187");
+
+    await requireAppHost("/reset-password");
+
+    expect(redirect).not.toHaveBeenCalled();
+  });
 });
