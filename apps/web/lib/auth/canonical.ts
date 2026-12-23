@@ -9,7 +9,7 @@ export async function requireAppHost(path: string) {
   if (!origin) return;
   const app = new URL(origin);
   // Local servers often run on another port than the configured or default one.
-  if (app.hostname === "localhost" || app.hostname === "127.0.0.1") return;
+  if (app.hostname === "localhost" || app.hostname === "127.0.0.1" || app.hostname === "[::1]") return;
   const host = (await headers()).get("host");
   if (host && host.toLowerCase() !== app.host) redirect(`${origin}${path}`);
 }
