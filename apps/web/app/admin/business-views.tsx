@@ -29,7 +29,16 @@ function websiteLabel (website: string | null) {
     return website
   }
 }
-export type BusinessSummary = Pick<Business, 'id' | 'name' | 'industry' | 'website' | 'city' | 'state'>
+function publishingLabel (business: BusinessSummary, demo: boolean) {
+  if (demo) return 'Fictional example'
+  if (!business.published) return 'Draft'
+  return business.publicUrl ? 'Published' : 'Published · not reachable'
+}
+export type BusinessSummary = Pick<Business, 'id' | 'name' | 'industry' | 'website' | 'city' | 'state'> & {
+  published?: boolean
+  subdomain?: string | null
+  publicUrl?: string | null
+}
 export function BusinessViews ({ businesses, demo = false }: { businesses: BusinessSummary[]; demo?: boolean }) {
   const stored = useSyncExternalStore(subscribe, storedView, () => 'grid')
   const [chosen, setChosen] = useState<string>()
@@ -110,10 +119,9 @@ export function BusinessViews ({ businesses, demo = false }: { businesses: Busin
         <ul className={`business-list ${view}`}>
           {matches.map(business => (
             <li key={business.id} className='business-card'>
-              {/* A small initial tile stands in until real website previews exist. */}
-              <div className='website-placeholder' aria-hidden='true'>
-                <span className='placeholder-initial'>{business.name.trim().slice(0, 1).toUpperCase()}</span>
-                <span className='placeholder-label'>No preview yet</span>
+              <div className='website-placeholder'>
+                <span className='placeholder-initial' aria-hidden='true'>{business.name.trim().slice(0, 1).toUpperCase()}</span>
+                <span className='placeholder-label'>{publishingLabel(business, demo)}</span>
               </div>
               <div className='business-meta'>
                 <h2>

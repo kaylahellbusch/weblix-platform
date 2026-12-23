@@ -1,6 +1,6 @@
 "use server";
 
-import { SUBDOMAIN_TAKEN } from "@/lib/businesses/publishing";
+import { publishingSchema, SUBDOMAIN_TAKEN } from "@/lib/businesses/publishing";
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
@@ -13,8 +13,10 @@ import { parseUpdateBusinessInput } from "@/lib/businesses/schema";
 import {
   updateBusinessForCurrentUser,
   deleteBusinessForCurrentUser,
+  updatePublishingForCurrentUser,
 } from "@/lib/businesses/service";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import type { PublishingFormState } from "@/lib/businesses/form-state";
 
 export async function updateBusinessAction(
   businessId: string,
@@ -68,4 +70,41 @@ export async function deleteBusinessAction(
 
   revalidatePath("/admin", "layout");
   redirect("/admin");
+}
+
+export async function publishBusinessAction(
+  businessId: string,
+  _previousState: PublishingFormState,
+  formData: FormData,
+): Promise<PublishingFormState> {
+  if (!z.string().uuid().safeParse(businessId).success) notFound();
+  const published = formData.get("published") === "on";
+  const submittedSubdomain = formData.get("subdomain");
+  const subdomain = typeof submittedSubdomain === "string" ? submittedSubdomain : "";
+  const values = { subdomain, published: published ? "on" : "" };
+  const parsed = publishingSchema.safeParse({ subdomain, published });
+  if (!parsed.success) {
+    return {
+      values,
+      fieldErrors: { subdomain: parsed.error.flatten().fieldErrors.subdomain?.[0] },
+      formError: "Please fix the highlighted field and try again.",
+    };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const result = await updatePublishingForCurrentUser(supabase, businessId, {
+    published,
+    ...(published ? { subdomain: parsed.data.subdomain! } : {}),
+  });
+  if (result.status === "unauthenticated") redirect("/login");
+  if (result.status === "not-found") notFound();
+  if (result.status === "subdomain-taken") {
+    return { values, fieldErrors: { subdomain: SUBDOMAIN_TAKEN }, formError: "Please fix the highlighted field and try again." };
+  }
+  if (result.status === "error") {
+    return { values, formError: "We could not update publishing. Please try again." };
+  }
+
+  revalidatePath("/admin", "layout");
+  return { values, saved: true };
 }

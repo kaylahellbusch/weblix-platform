@@ -14,8 +14,8 @@ export async function createBusiness(page: Page, name = 'Summit Roofing') {
   await page.getByLabel('City', { exact: true }).fill('Boise');
   await page.getByLabel('State', { exact: true }).fill('ID');
   await page.getByRole('button', { name: 'Create business', exact: true }).click();
-  await page.waitForURL(/\/admin\/businesses\/[\da-f-]+$/);
-  return new URL(page.url()).pathname;
+  await page.waitForURL(/\/admin\/businesses\/[\da-f-]+\/content$/);
+  return new URL(page.url()).pathname.replace(/\/content$/, '');
 }
 export async function saveContent(page: Page, path: string, headline = 'Roofing for your home in Boise', full = true) {
   await page.goto(`${base()}${path}/content`);

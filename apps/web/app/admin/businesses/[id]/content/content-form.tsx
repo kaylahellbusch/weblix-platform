@@ -48,9 +48,11 @@ export function ContentForm({ businessName, initialContent, action: submitAction
       <div>{businessName ? <><h1>{businessName}</h1><h2 className="editor-subtitle">Edit website</h2></> : <h1>Edit website</h1>}</div>
       <div className="editor-actions">
         <Link href={cancelHref} className="secondary">Cancel</Link>
+        <Link href={`${cancelHref}/preview`} className="secondary">Preview</Link>
         <button type="submit" form="website-content-form" disabled={pending || !edited} className="bg-slate-900 px-4 py-2 text-white disabled:opacity-50">{pending ? "Saving..." : "Save changes"}</button>
       </div>
     </header>
+    <p className="editor-preview-note">Preview shows saved content only.</p>
     <form id="website-content-form" action={action} className="content-editor-form">
     {state.saved && !edited && !pending && !state.formError && <p role="status">Website content saved.</p>}
     {discardDialog}

@@ -8,10 +8,11 @@ import { getBusinessByIdForOwner, type Business } from "@/lib/businesses/reposit
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("not-found"); } }));
+vi.mock("next/headers", () => ({ headers: vi.fn(async () => new Headers({ host: "localhost:3000" })) }));
 vi.mock("@/lib/auth/user", () => ({ requireAuthenticatedUser: vi.fn() }));
 vi.mock("@/lib/businesses/repository", () => ({ getBusinessByIdForOwner: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: vi.fn() }));
-vi.mock("./actions", () => ({ updateBusinessAction: vi.fn(), deleteBusinessAction: vi.fn() }));
+vi.mock("./actions", () => ({ updateBusinessAction: vi.fn(), deleteBusinessAction: vi.fn(), publishBusinessAction: vi.fn() }));
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) { this.setAttribute("open", ""); });
   HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) { this.removeAttribute("open"); });
@@ -55,7 +56,7 @@ it("shows business details read-only with a link to edit and no delete", async (
   render(await BusinessDetailPage({ params: Promise.resolve({ id }) }));
   expect(screen.getByRole("heading", { level: 1, name: "Acme" })).toBeInTheDocument();
   expect(screen.getByRole("heading", { level: 2, name: "Business details" })).toBeInTheDocument();
-  expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  expect(screen.getByRole("textbox", { name: "Subdomain" })).toBeInTheDocument();
   expect(screen.getByText("Boise")).toBeInTheDocument();
   // Empty fields show a muted dash, announced as "Not provided".
   expect(screen.getAllByText("Not provided")).toHaveLength(3);

@@ -4,11 +4,13 @@ import {
   createBusinessForCurrentUser,
   getBusinessForCurrentUser,
   listBusinessesForCurrentUser,
+  updatePublishingForCurrentUser,
 } from "@/lib/businesses/service";
 import {
   createBusinessForOwner,
   getBusinessByIdForOwner,
   listBusinessesByOwner,
+  updatePublishingForOwner,
 } from "@/lib/businesses/repository";
 import type { Database } from "@/lib/database.types";
 
@@ -16,6 +18,7 @@ vi.mock("@/lib/businesses/repository", () => ({
   createBusinessForOwner: vi.fn(),
   getBusinessByIdForOwner: vi.fn(),
   listBusinessesByOwner: vi.fn(),
+  updatePublishingForOwner: vi.fn(),
 }));
 
 type AppSupabaseClient = SupabaseClient<Database>;
@@ -33,6 +36,20 @@ function createSupabaseClientWithUser(userId: string | null) {
 }
 
 describe("business service auth and errors", () => {
+  it("updates publishing only for the authenticated owner", async () => {
+    const supabase = createSupabaseClientWithUser("user-1");
+    vi.mocked(updatePublishingForOwner).mockResolvedValueOnce({ id: "business-1" } as never);
+    const result = await updatePublishingForCurrentUser(supabase, "business-1", { published: true, subdomain: "roof" });
+    expect(result).toEqual({ status: "success" });
+    expect(updatePublishingForOwner).toHaveBeenCalledWith(supabase, "business-1", "user-1", { published: true, subdomain: "roof" });
+  });
+
+  it("maps an owner-scoped publishing miss to not-found", async () => {
+    const supabase = createSupabaseClientWithUser("user-1");
+    vi.mocked(updatePublishingForOwner).mockResolvedValueOnce(null);
+    await expect(updatePublishingForCurrentUser(supabase, "business-1", { published: false })).resolves.toEqual({ status: "not-found" });
+  });
+
   it("returns unauthenticated when creating without a user", async () => {
     const supabase = createSupabaseClientWithUser(null);
 

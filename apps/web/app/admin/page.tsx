@@ -1,10 +1,13 @@
 import { BusinessViews } from "./business-views";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { requireAuthenticatedUser } from "@/lib/auth/user";
 import { getOwnedBusinesses } from "@/lib/businesses/owned";
+import { publicWebsiteUrl } from "@/lib/website-content/host";
 
 export default async function AdminPage() {
   await requireAuthenticatedUser();
+  const requestHost = (await headers()).get("host");
   let businesses = [] as Awaited<ReturnType<typeof getOwnedBusinesses>>;
   let hasLoadError = false;
 
@@ -32,7 +35,10 @@ export default async function AdminPage() {
         </p>
       ) : null}
 
-      {!hasLoadError && <BusinessViews businesses={businesses} />}
+      {!hasLoadError && <BusinessViews businesses={businesses.map(business => ({
+        ...business,
+        publicUrl: publicWebsiteUrl(business.subdomain, process.env.ROOT_DOMAIN, requestHost),
+      }))} />}
     </section>
   );
 }

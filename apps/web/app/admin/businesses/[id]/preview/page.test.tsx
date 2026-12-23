@@ -6,6 +6,7 @@ import { getBusinessByIdForOwner } from "@/lib/businesses/repository";
 import { readWebsiteContent } from "@/lib/website-content/repository";
 vi.mock("next/font/google", () => ({ Inter: () => ({ className: "inter" }) }));
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("not-found"); } }));
+vi.mock("next/headers", () => ({ headers: vi.fn(async () => new Headers({ host: "localhost:3000" })) }));
 vi.mock("@/lib/auth/user", () => ({ requireAuthenticatedUser: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: vi.fn(async () => ({})) }));
 vi.mock("@/lib/businesses/repository", () => ({ getBusinessByIdForOwner: vi.fn() }));
