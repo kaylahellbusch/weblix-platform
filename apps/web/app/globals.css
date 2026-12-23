@@ -861,6 +861,31 @@ body {
   align-items: start;
   margin-bottom: 18px;
 }
+.starter-service-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+  margin-top: 12px;
+}
+.workspace .starter-service-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  margin-bottom: 0;
+  padding: 8px;
+  font-size: 0.875rem;
+}
+.workspace .starter-service-option input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  flex: none;
+  margin: 0;
+}
+.starter-confirmation {
+  scroll-margin-top: 10rem;
+}
 .panel-heading p,
 .field-help {
   color: #566171;
@@ -1053,6 +1078,9 @@ body {
   }
   .editor-panel {
     scroll-margin-top: 9.5rem;
+  }
+  .starter-service-options {
+    grid-template-columns: 1fr;
   }
   html:has(.editor-body) {
     scroll-padding-top: 9.5rem;

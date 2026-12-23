@@ -2,20 +2,30 @@
 
 import Link from "next/link";
 import { useUnsavedChanges } from "@/app/ui/use-unsaved-changes";
-import { useActionState, useState, type SetStateAction } from "react";
+import { useActionState, useEffect, useRef, useState, type SetStateAction } from "react";
 import type { WebsiteContent } from "@/lib/website-content/schema";
 import type { ContentFormState } from "@/lib/website-content/form-state";
+import { createStarterDraft, isRoofingIndustry, roofingStarterServices, type StarterDraftBusiness } from "@/lib/website-content/starter-draft";
 
 type Props = {
+  business?: StarterDraftBusiness;
   businessName?: string;
   initialContent: WebsiteContent;
   action: (state: ContentFormState, formData: FormData) => Promise<ContentFormState>;
   cancelHref: string;
 };
 
-export function ContentForm({ businessName, initialContent, action: submitAction, cancelHref }: Props) {
+export function ContentForm({ business, businessName, initialContent, action: submitAction, cancelHref }: Props) {
   const [values, setDraftValues] = useState(initialContent);
   const [edited, setEdited] = useState(false);
+  const [draftPanelOpen, setDraftPanelOpen] = useState(false);
+  const [draftConfirmation, setDraftConfirmation] = useState(false);
+  const [selectedServiceIds, setSelectedServiceIds] = useState(() => new Set<string>());
+  const [introductionOpen, setIntroductionOpen] = useState(false);
+  const draftButtonRef = useRef<HTMLButtonElement>(null);
+  const draftPanelRef = useRef<HTMLDivElement>(null);
+  const confirmationRef = useRef<HTMLParagraphElement>(null);
+  const draftBusiness = business ?? { name: businessName ?? "", industry: "" };
   function setValues(next: SetStateAction<WebsiteContent>) {
     setEdited(true);
     setDraftValues(next);
@@ -42,6 +52,69 @@ export function ContentForm({ businessName, initialContent, action: submitAction
       return { ...current, [list]: items };
     });
   }
+  useEffect(() => {
+    if (!draftPanelOpen) return;
+    draftPanelRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !pending) {
+        setDraftPanelOpen(false);
+        setDraftConfirmation(false);
+        draftButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [draftPanelOpen, pending]);
+  useEffect(() => {
+    if (!draftConfirmation) return;
+    const confirmation = confirmationRef.current;
+    confirmation?.scrollIntoView?.({ block: "center" });
+    confirmation?.focus();
+  }, [draftConfirmation]);
+  const hasContent = Boolean(values.headline?.trim() || values.introduction?.trim() || values.services.some(service => service.title.trim() || service.description.trim()) || values.serviceAreas.some(area => area.trim()));
+  function closeDraftPanel() {
+    setDraftPanelOpen(false);
+    setDraftConfirmation(false);
+    draftButtonRef.current?.focus();
+  }
+  function mergedStarterDraft(): WebsiteContent {
+    const chosen = roofingStarterServices().filter(service => selectedServiceIds.has(service.id));
+    const draft = createStarterDraft(draftBusiness, chosen);
+    return {
+      ...draft,
+      services: draft.services.length ? draft.services : values.services,
+      serviceAreas: draft.serviceAreas.length ? draft.serviceAreas : values.serviceAreas,
+    };
+  }
+  function applyStarterDraft() {
+    setValues(mergedStarterDraft());
+    setIntroductionOpen(true);
+    closeDraftPanel();
+  }
+  function fieldHasText(field: "headline" | "introduction" | "services" | "serviceAreas", content: WebsiteContent) {
+    if (field === "headline" || field === "introduction") return Boolean(content[field]?.trim());
+    return content[field].some(item => typeof item === "string" ? item.trim() !== "" : item.title.trim() !== "" || item.description.trim() !== "");
+  }
+  function confirmationText() {
+    const merged = mergedStarterDraft();
+    const fields = [
+      ["headline", "headline"],
+      ["introduction", "introduction"],
+      ["services", "services"],
+      ["serviceAreas", "service areas"],
+    ] as const;
+    const replaced = fields.filter(([field]) => fieldHasText(field, values) && JSON.stringify(values[field]) !== JSON.stringify(merged[field])).map(([, label]) => label);
+    const kept = fields.filter(([field]) => fieldHasText(field, values) && JSON.stringify(values[field]) === JSON.stringify(merged[field])).map(([, label]) => label);
+    const sentence = (verb: string, names: readonly string[]) => names.length ? `Existing ${names.join(", ")} will be ${verb}.` : "";
+    return `${sentence("replaced", replaced)} ${sentence("kept", kept)}`.trim();
+  }
+  function confirmStarterDraft() {
+    if (hasContent && !draftConfirmation) {
+      setDraftConfirmation(true);
+      return;
+    }
+    applyStarterDraft();
+  }
   // Controlled fields retain the exact entered values after server errors.
   return <>
     <header className="editor-header">
@@ -53,6 +126,22 @@ export function ContentForm({ businessName, initialContent, action: submitAction
       </div>
     </header>
     <p className="editor-preview-note">Preview shows saved content only.</p>
+    <button ref={draftButtonRef} type="button" className="secondary mb-4" disabled={pending} onClick={() => { setDraftConfirmation(false); setDraftPanelOpen(true); }}>Start with a draft</button>
+    {draftPanelOpen && <div ref={draftPanelRef} role="dialog" aria-modal="false" aria-labelledby="starter-draft-title" tabIndex={-1} className="editor-panel mb-6">
+      <div className="panel-heading">
+        <span className="section-number" aria-hidden="true">✦</span>
+        <div><h2 id="starter-draft-title">Start with a draft</h2><p>This is a starting point to check and edit before saving. Nothing is saved until you choose Save changes.</p></div>
+      </div>
+      {isRoofingIndustry(draftBusiness.industry) ? <fieldset disabled={pending} className="starter-service-options">
+        <legend>Choose roofing services to include</legend>
+        {roofingStarterServices().map(service => <label key={service.id} className="starter-service-option"><input type="checkbox" checked={selectedServiceIds.has(service.id)} onChange={event => setSelectedServiceIds(current => { const next = new Set(current); if (event.target.checked) next.add(service.id); else next.delete(service.id); return next; })} />{service.title}</label>)}
+      </fieldset> : <p className="mt-3">Your headline, introduction, and entered city will be drafted. Add your own services.</p>}
+      {draftConfirmation && <p ref={confirmationRef} tabIndex={-1} role="alert" className="starter-confirmation mt-3">{confirmationText()}</p>}
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button type="button" disabled={pending} className="bg-slate-900 px-3 py-2 text-white disabled:opacity-50" onClick={confirmStarterDraft}>{draftConfirmation ? "Replace content" : "Confirm draft"}</button>
+        <button type="button" disabled={pending} className="secondary disabled:opacity-50" onClick={closeDraftPanel}>{draftConfirmation ? "Keep editing" : "Cancel"}</button>
+      </div>
+    </div>}
     <form id="website-content-form" action={action} className="content-editor-form">
     {state.saved && !edited && !pending && !state.formError && <p role="status">Website content saved.</p>}
     {discardDialog}
@@ -68,7 +157,7 @@ export function ContentForm({ businessName, initialContent, action: submitAction
         {error("headline")}
         </div>
       </section>
-      <details className="editor-panel introduction-panel" id="introduction-section" open={errorFor("introduction") ? true : undefined}>
+      <details className="editor-panel introduction-panel" id="introduction-section" open={introductionOpen || Boolean(errorFor("introduction"))} onToggle={event => setIntroductionOpen(event.currentTarget.open)}>
         <summary className="panel-heading"><span className="section-number" aria-hidden="true">2</span><div><span className="panel-title">Introduction</span><span className="panel-description">Add a short introduction about your business.</span></div></summary>
         <div className="panel-fields">
         <label htmlFor="introduction">Introduction (up to 2,000 characters)</label>

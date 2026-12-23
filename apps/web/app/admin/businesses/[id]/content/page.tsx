@@ -16,6 +16,6 @@ export default async function ContentPage({ params }: {
   const business = await getOwnedBusiness(id);
   if (!business) notFound();
   const content = await readWebsiteContent(await createSupabaseServerClient(), id);
-  return <ContentForm key={id} businessName={business.name} initialContent={content ?? { services: [], serviceAreas: [] }}
+  return <ContentForm key={id} businessName={business.name} business={{ name: business.name, industry: business.industry, city: business.city, state: business.state }} initialContent={content ?? { services: [], serviceAreas: [] }}
     action={saveContentAction.bind(null, id)} cancelHref={`/admin/businesses/${id}`} />;
 }
