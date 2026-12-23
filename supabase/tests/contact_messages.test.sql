@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(42);
+select plan(43);
 select ok((select relforcerowsecurity from pg_class where oid = 'public.contact_messages'::regclass), 'Contact messages force RLS');
 select ok(not has_table_privilege('anon', 'public.contact_messages', 'SELECT'), 'Anon has no table grant');
 select ok(not has_table_privilege('anon', 'public.contact_messages', 'INSERT'), 'Anon cannot insert directly');
@@ -40,7 +40,7 @@ select ok((select abs(extract(epoch from (created_at - now()))) < 60 from public
 set local role anon;
 select is(public.submit_contact_message('contact-a', repeat('x', 121), '', 'long@example.test', 'Hello', ''), false, 'Name length is limited');
 select is(public.submit_contact_message('contact-a', 'Visitor', '', '', 'Hello', ''), false, 'A contact method is required');
-select is(public.submit_contact_message('contact-a', 'Bot', '', 'bot@example.test', 'Hello', 'filled'), true, 'Honeypot submissions look successful');
+select is(public.submit_contact_message('contact-a', 'Bot', '', 'bot@example.test', 'Hello', 'filled'), false, 'Honeypot submissions are not reported as sent');
 select is((select count(*)::int from generate_series(1, 4) n where public.submit_contact_message('contact-a', 'Visitor ' || n, '', 'visitor' || n || '@example.test', 'Hello', '')), 4, 'Five submissions per ten minutes are allowed');
 select is(public.submit_contact_message('contact-a', 'Visitor 6', '', 'visitor6@example.test', 'Hello', ''), true, 'The sixth submission is accepted as overflow');
 reset role;
@@ -57,26 +57,32 @@ insert into public.contact_messages (id, business_id, name, email, message, is_r
   ('73000000-0000-4000-8000-000000000103', '73000000-0000-4000-8000-000000000011', 'Read overflow', 'read-overflow@example.test', 'Read overflow', true, true, now() - interval '80 minutes');
 insert into public.contact_messages (business_id, name, email, message, is_read, is_overflow, created_at)
 select '73000000-0000-4000-8000-000000000011', 'Overflow ' || n, 'overflow' || n || '@example.test', 'Overflow message', false, true, now() - interval '1 hour' + n * interval '1 second'
-from generate_series(1, 497) n;
-insert into public.contact_messages (id, business_id, name, email, message, is_read, is_overflow, created_at)
-values ('73000000-0000-4000-8000-000000000104', '73000000-0000-4000-8000-000000000011', 'Newest overflow', 'newest@example.test', 'Newest overflow', false, true, now() - interval '1 minute');
-
+from generate_series(1, 496) n;
 set local role anon;
-select is(public.submit_contact_message('contact-a', 'Overflow newest', '', 'overflow-newest@example.test', 'Hello', ''), true, 'Overflow submissions remain accepted');
+select is(public.submit_contact_message('contact-a', 'Last free slot', '', 'last@example.test', 'Hello', ''), true, 'The 500th busy-period message is accepted');
+select is(public.submit_contact_message('contact-a', 'No room', '', 'full@example.test', 'Hello', ''), false, 'A full busy-period section rejects, counting read messages');
 reset role;
-select is((select count(*)::int from public.contact_messages where business_id = '73000000-0000-4000-8000-000000000011' and is_overflow and not is_read), 500, 'Only the newest 500 unread overflow messages remain');
-select is((select count(*)::int from public.contact_messages where id = '73000000-0000-4000-8000-000000000101'), 0, 'The oldest unread overflow message is removed');
-select is((select count(*)::int from public.contact_messages where id = '73000000-0000-4000-8000-000000000104'), 1, 'The newest unread overflow message is kept');
-select is((select count(*)::int from public.contact_messages where business_id = '73000000-0000-4000-8000-000000000011' and not is_overflow), 6, 'Normal messages survive overflow cleanup');
-select is((select count(*)::int from public.contact_messages where id = '73000000-0000-4000-8000-000000000102'), 1, 'Read normal messages survive overflow cleanup');
-select is((select count(*)::int from public.contact_messages where id = '73000000-0000-4000-8000-000000000103'), 1, 'Read overflow messages survive overflow cleanup');
+select is((select count(*)::int from public.contact_messages where business_id = '73000000-0000-4000-8000-000000000011' and is_overflow), 500, 'The busy-period section stays at 500');
+select is((select count(*)::int from public.contact_messages where name = 'No room'), 0, 'A rejected message is not stored');
+select is((select count(*)::int from public.contact_messages where id = '73000000-0000-4000-8000-000000000101'), 1, 'The oldest unread busy-period message is never removed');
+select is((select count(*)::int from public.contact_messages where business_id = '73000000-0000-4000-8000-000000000011' and not is_overflow), 6, 'Normal messages are unaffected');
+update public.contact_messages set created_at = now() - interval '1 hour' where business_id = '73000000-0000-4000-8000-000000000011' and not is_overflow;
+set local role anon;
+select is(public.submit_contact_message('contact-a', 'Normal again', '', 'again@example.test', 'Hello', ''), true, 'A normal slot still accepts while the busy section is full');
+reset role;
+delete from public.contact_messages where name = 'Normal again';
+update public.contact_messages set created_at = now() where business_id = '73000000-0000-4000-8000-000000000011' and not is_overflow;
+delete from public.contact_messages where id = '73000000-0000-4000-8000-000000000101';
+set local role anon;
+select is(public.submit_contact_message('contact-a', 'After delete', '', 'after@example.test', 'Hello', ''), true, 'Deleting a busy-period message makes room');
+reset role;
 select is((select count(*)::int from public.contact_messages where business_id = '73000000-0000-4000-8000-000000000012' and not is_overflow), 200, 'Another business normal messages are unaffected');
 select is((select count(*)::int from public.contact_messages where business_id = '73000000-0000-4000-8000-000000000012' and is_overflow), 1, 'Another business overflow messages are unaffected');
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '73000000-0000-4000-8000-000000000001', true);
 select throws_ok($$update public.contact_messages set is_overflow = true where id = '73000000-0000-4000-8000-000000000102'$$, '42501', null, 'Authenticated cannot update is_overflow');
-select is((select count(*)::int from public.contact_messages where business_id = '73000000-0000-4000-8000-000000000011'), 507, 'Owner sees accepted normal and overflow messages');
+select is((select count(*)::int from public.contact_messages where business_id = '73000000-0000-4000-8000-000000000011'), 506, 'Owner sees accepted normal and overflow messages');
 select is((select name from public.contact_messages where business_id = '73000000-0000-4000-8000-000000000011' and name = 'Trimmed visitor'), 'Trimmed visitor', 'Stored visitor text is trimmed');
 update public.contact_messages set is_read = true where business_id = '73000000-0000-4000-8000-000000000011';
 select is((select count(*)::int from public.contact_messages where business_id = '73000000-0000-4000-8000-000000000011' and not is_read), 0, 'Owner can update the read flag');
